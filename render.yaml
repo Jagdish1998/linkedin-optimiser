@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: linkedin-optimiser-backend
+    env: node
+    plan: free
+    branch: main
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: LINKEDIN_CLIENT_ID
+        fromSecret: LINKEDIN_CLIENT_ID
+      - key: LINKEDIN_CLIENT_SECRET
+        fromSecret: LINKEDIN_CLIENT_SECRET
+      - key: LINKEDIN_REDIRECT_URI
+        fromSecret: LINKEDIN_REDIRECT_URI
+      - key: FRONTEND_URL
+        fromSecret: FRONTEND_URL
+      - key: PORT
+        value: "4000"

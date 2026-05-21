@@ -1,0 +1,31 @@
+{
+  "name": "linkedin-optimiser",
+  "private": true,
+  "version": "0.1.0",
+  "description": "LinkedIn profile suggestions app for users and recruiters.",
+  "scripts": {
+    "dev:server": "node server.js",
+    "dev": "concurrently \"npm run dev:server\" \"vite\"",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "start": "node server.js",
+    "deploy": "npm run build && npx gh-pages -d dist"
+  },
+  "homepage": "https://USERNAME.github.io/REPO",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "concurrently": "^8.2.2",
+    "gh-pages": "^5.0.0",
+    "typescript": "^5.6.0",
+    "vite": "^5.4.1"
+  }
+}
