@@ -1,19 +1,72 @@
+# Render blueprint for the **optional** OAuth backend.
+#
+# Read this first: the app does not need this service. Analysis, PDF import,
+# export, and sharing are all client-side, and the frontend deploys to GitHub
+# Pages as static files. This exists only to demonstrate a correct LinkedIn
+# OpenID Connect flow, and it deploys separately or not at all.
+#
+# To use it: Render Dashboard → New → Blueprint → point at this repo. Then paste
+# the four `sync: false` values into the service's Environment tab. Nothing
+# secret belongs in this file.
+#
+# Two things the previous version got wrong, and why they mattered:
+#   - `fromSecret:` is not a Render key. Blueprint validation failed, so the
+#     service never came up at all.
+#   - `PORT` was pinned to 4000. Render assigns the port it routes traffic to and
+#     injects it as `PORT`; overriding it means the health check hits a closed
+#     door and the deploy is marked failed. `server/lib/env.js` reads
+#     `process.env.PORT` and falls back to 4000 locally, so there is nothing to
+#     set here.
+
 services:
   - type: web
-    name: linkedin-optimiser-backend
-    env: node
+    name: linkedin-optimiser-api
+    runtime: node
     plan: free
+    # Change this if your fork's default branch is not `main`.
     branch: main
-    buildCommand: npm install
+    autoDeploy: true
+
+    # `npm ci` rather than `npm install`: it honours the lockfile, so a deploy
+    # cannot silently pick up a different dependency tree from CI.
+    buildCommand: npm ci
     startCommand: npm start
+
+    # `GET /healthz` returns `{ ok, oauthEnabled }` and needs no configuration,
+    # so it stays green even on an unconfigured deployment — which is a supported
+    # state, not an error.
+    healthCheckPath: /healthz
+
     envVars:
+      - key: NODE_ENV
+        value: production
+
+      # Pinned so a Render upgrade cannot move Node under the service. Matches
+      # `.nvmrc` and the `engines.node` floor in package.json.
+      - key: NODE_VERSION
+        value: '22'
+
+      # ---------------------------------------------------------------- secrets
+      # `sync: false` means "prompt me in the dashboard, never store it here".
+      # From https://www.linkedin.com/developers/apps → Auth.
       - key: LINKEDIN_CLIENT_ID
-        fromSecret: LINKEDIN_CLIENT_ID
+        sync: false
       - key: LINKEDIN_CLIENT_SECRET
-        fromSecret: LINKEDIN_CLIENT_SECRET
+        sync: false
+
+      # Must match an authorised redirect URL on the LinkedIn app *exactly*:
+      #   https://<your-service>.onrender.com/api/auth/linkedin/callback
       - key: LINKEDIN_REDIRECT_URI
-        fromSecret: LINKEDIN_REDIRECT_URI
+        sync: false
+
+      # Your deployed frontend origin, e.g. https://<you>.github.io/<repo>.
+      # This is the CORS allow-list as well as the post-sign-in redirect target,
+      # so a stale value here is the failure that looks like a mystery.
       - key: FRONTEND_URL
-        fromSecret: FRONTEND_URL
-      - key: PORT
-        value: "4000"
+        sync: false
+
+      # Signs the CSRF state cookie. Render generates a long random value on
+      # first deploy and keeps it, which is better than deriving it from the
+      # client secret (the fallback in `server/lib/env.js`).
+      - key: SESSION_SECRET
+        generateValue: true
