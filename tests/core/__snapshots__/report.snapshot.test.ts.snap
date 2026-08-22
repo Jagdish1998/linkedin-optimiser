@@ -1,0 +1,196 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden reports > mid-strength job seeker profile 1`] = `
+{
+  "findingCountBySeverity": {
+    "critical": 0,
+    "important": 4,
+    "polish": 2,
+  },
+  "grade": "A",
+  "keywordCoveragePercent": 50,
+  "overall": 93,
+  "sections": [
+    {
+      "findings": [],
+      "score": 100,
+      "section": "headline",
+      "weightPercent": 25,
+    },
+    {
+      "findings": [
+        "about.no-cta",
+        "about.too-short",
+      ],
+      "score": 88,
+      "section": "about",
+      "weightPercent": 20,
+    },
+    {
+      "findings": [
+        "experience.weak-openers",
+      ],
+      "score": 96,
+      "section": "experience",
+      "weightPercent": 30,
+    },
+    {
+      "findings": [
+        "skills.thin",
+      ],
+      "score": 85,
+      "section": "skills",
+      "weightPercent": 15,
+    },
+    {
+      "findings": [
+        "completeness.few-recommendations",
+        "completeness.no-featured",
+      ],
+      "score": 85,
+      "section": "completeness",
+      "weightPercent": 10,
+    },
+  ],
+  "topFixes": [
+    "about.no-cta",
+    "about.too-short",
+    "experience.weak-openers",
+  ],
+}
+`;
+
+exports[`golden reports > strong professional profile 1`] = `
+{
+  "findingCountBySeverity": {
+    "critical": 0,
+    "important": 1,
+    "polish": 1,
+  },
+  "grade": "A",
+  "keywordCoveragePercent": 50,
+  "overall": 99,
+  "sections": [
+    {
+      "findings": [],
+      "score": 100,
+      "section": "headline",
+      "weightPercent": 20,
+    },
+    {
+      "findings": [],
+      "score": 100,
+      "section": "about",
+      "weightPercent": 25,
+    },
+    {
+      "findings": [
+        "experience.passive-voice",
+      ],
+      "score": 99,
+      "section": "experience",
+      "weightPercent": 30,
+    },
+    {
+      "findings": [
+        "skills.top-alignment",
+      ],
+      "score": 88,
+      "section": "skills",
+      "weightPercent": 10,
+    },
+    {
+      "findings": [],
+      "score": 100,
+      "section": "completeness",
+      "weightPercent": 15,
+    },
+  ],
+  "topFixes": [
+    "skills.top-alignment",
+    "experience.passive-voice",
+  ],
+}
+`;
+
+exports[`golden reports > the same profile read as each audience 1`] = `
+{
+  "jobSeeker": 93,
+  "professional": 92,
+  "recruiter": 89,
+  "student": 92,
+}
+`;
+
+exports[`golden reports > weak student profile 1`] = `
+{
+  "findingCountBySeverity": {
+    "critical": 3,
+    "important": 12,
+    "polish": 3,
+  },
+  "grade": "F",
+  "keywordCoveragePercent": 0,
+  "overall": 40,
+  "sections": [
+    {
+      "findings": [
+        "headline.default-only",
+        "headline.too-short",
+        "headline.no-specialisation",
+      ],
+      "score": 72,
+      "section": "headline",
+      "weightPercent": 25,
+    },
+    {
+      "findings": [
+        "about.missing",
+      ],
+      "score": 0,
+      "section": "about",
+      "weightPercent": 25,
+    },
+    {
+      "findings": [
+        "experience.no-quantification",
+        "experience.incomplete-entry",
+        "experience.no-action-verbs",
+        "experience.thin-recent-role",
+        "experience.weak-openers",
+      ],
+      "score": 54,
+      "section": "experience",
+      "weightPercent": 20,
+    },
+    {
+      "findings": [
+        "skills.too-few",
+        "skills.role-gaps",
+        "skills.top-alignment",
+      ],
+      "score": 50,
+      "section": "skills",
+      "weightPercent": 15,
+    },
+    {
+      "findings": [
+        "completeness.few-recommendations",
+        "completeness.no-custom-url",
+        "completeness.no-location",
+        "completeness.not-open-to-work",
+        "completeness.no-banner",
+        "completeness.no-featured",
+      ],
+      "score": 26,
+      "section": "completeness",
+      "weightPercent": 15,
+    },
+  ],
+  "topFixes": [
+    "about.missing",
+    "experience.no-quantification",
+    "skills.too-few",
+  ],
+}
+`;
