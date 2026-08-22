@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+
+contact_links:
+  - name: 🔒 Report a security vulnerability
+    url: https://github.com/Jagdish1998/linkedin-optimiser/security/advisories/new
+    about: Do not open a public issue for anything security-related. Report it privately here.
+
+  - name: 🙋 Stuck, or not sure something is worth an issue?
+    url: https://github.com/Jagdish1998/linkedin-optimiser/blob/main/CONTRIBUTING.md
+    about: Open a draft PR and ask in it. A half-finished PR with a question attached is welcome, not a nuisance.
+
+  - name: 📖 How to add a rule (the 15-minute first PR)
+    url: https://github.com/Jagdish1998/linkedin-optimiser/blob/main/docs/ADDING_A_RULE.md
+    about: If you want a rule added and fancy doing it yourself, this walkthrough is written for a first-time contributor.

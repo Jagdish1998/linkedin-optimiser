@@ -1,0 +1,126 @@
+name: 📏 Suggest a rule
+description: Something you wish the tool had told you about your own profile.
+title: '[Rule]: '
+labels: ['rule', 'good first issue']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Rules are the heart of this project, and this is the most useful kind of
+        issue to open.
+
+        **You can also just write it.** A rule is a two-file change and
+        [docs/ADDING_A_RULE.md](https://github.com/Jagdish1998/linkedin-optimiser/blob/main/docs/ADDING_A_RULE.md)
+        is a walkthrough written for a first pull request. Opening the issue first
+        is fine too — say in the last field whether you would like to.
+
+  - type: input
+    id: summary
+    attributes:
+      label: What should it check?
+      description: One line, as it would read on the profile.
+      placeholder: Flag a headline that is only a job title with no specialism or value
+    validations:
+      required: true
+
+  - type: dropdown
+    id: section
+    attributes:
+      label: Which section?
+      options:
+        - Headline
+        - About
+        - Experience
+        - Skills
+        - Profile basics (photo, banner, URL, location, recommendations…)
+        - A new section entirely
+      default: 0
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why does it cost the user something?
+      description: |
+        Every finding carries a `why`. Not "it is bad practice" — what does it
+        actually lose them? A recruiter search they never appear in, a page nobody
+        scrolls past, a message nobody replies to.
+      placeholder: |
+        Recruiters filter by specialism. "Software Engineer" alone matches tens of
+        thousands of profiles, so the headline does no work in a search result
+        where 60 characters is all that shows.
+    validations:
+      required: true
+
+  - type: textarea
+    id: fix
+    attributes:
+      label: What should the fix say?
+      description: |
+        Imperative, specific, and doable in five minutes. This is the sentence the
+        user acts on.
+      placeholder: |
+        Add what you specialise in and who it helps — "Backend Engineer · Go and
+        Postgres · Payments infrastructure".
+    validations:
+      required: true
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples that should trigger it, and examples that should not
+      description: |
+        These become the test cases. Both halves are needed — every rule ships
+        with a triggering *and* a non-triggering case.
+      value: |
+        Should trigger:
+        -
+
+        Should pass:
+        -
+      render: text
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: How much does it hurt?
+      description: |
+        Critical = actively costs opportunities. Important = a clear, measurable
+        improvement. Polish = worth doing once the rest is done.
+      options:
+        - Critical
+        - Important
+        - Polish
+        - Not sure — happy to be told
+      default: 3
+    validations:
+      required: true
+
+  - type: dropdown
+    id: audiences
+    attributes:
+      label: Does it apply to everyone?
+      description: Some rules only make sense for certain audiences.
+      options:
+        - Everyone
+        - Students and job seekers only
+        - Recruiters only
+        - Something else, explained below
+      default: 0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: want-to-write
+    attributes:
+      label: Would you like to write it?
+      options:
+        - Yes, and I have read ADDING_A_RULE.md
+        - Yes, but I would like a pointer or two first
+        - No, I am suggesting it for someone else to pick up
+      default: 2
+    validations:
+      required: true

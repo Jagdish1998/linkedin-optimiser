@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A force-push to a PR branch makes the previous run's result meaningless, so
+# cancel it rather than paying for it.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      # One version failing should not hide the result for the other.
+      fail-fast: false
+      matrix:
+        # 20 is the floor declared in `engines`; 22 is current LTS. Testing both
+        # is what stops a contributor's local pass from being a CI failure.
+        node: [20, 22]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Formatting
+        run: npm run format:check
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Test
+        run: npm run test:coverage
+
+      # Not a duplicate of the deploy workflow: this proves a PR builds *before*
+      # it lands on main, and it exercises the repo-page base path that a plain
+      # `/` build would not catch.
+      - name: Build (repo-page base path)
+        run: npm run build
+        env:
+          VITE_BASE_URL: /${{ github.event.repository.name }}/
+
+      - name: Upload coverage
+        if: matrix.node == 22
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 7
+          if-no-files-found: warn

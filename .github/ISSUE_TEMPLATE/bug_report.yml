@@ -1,0 +1,106 @@
+name: 🐛 Bug report
+description: Something scores wrong, breaks, or looks broken.
+title: '[Bug]: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting this. One thing before you start:
+
+        **Issues here are public.** The most useful bug report includes the profile
+        text that triggered the problem — so redact anything you would not post
+        publicly. Swap your real employer for "Acme", trim the rest. A redacted
+        repro is worth far more than none.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+      placeholder: |
+        I pasted a 190-character headline and the "headline is too long" finding
+        fired. LinkedIn's limit is 220, so I expected it to pass.
+    validations:
+      required: true
+
+  - type: textarea
+    id: profile-text
+    attributes:
+      label: The text that triggered it (redacted)
+      description: |
+        The headline, About, bullet, or skill involved. Redact names and employers.
+        Leave this blank if the bug has nothing to do with profile content.
+      render: text
+    validations:
+      required: false
+
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Which audience was selected?
+      description: It reweights the whole rubric, so it often matters.
+      options:
+        - Student / New grad
+        - Actively job hunting
+        - Building my reputation
+        - Recruiting / Hiring
+        - Not sure / not relevant
+      default: 4
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where in the app?
+      options:
+        - A rule fired when it should not have (false positive)
+        - A rule did not fire when it should have (false negative)
+        - The score or grade looks wrong
+        - PDF import
+        - A suggested rewrite
+        - Export, share link, or "Clear my data"
+        - The UI itself — layout, keyboard, screen reader, theme
+        - Something else
+      default: 7
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the app
+        2. Paste the text above into Headline
+        3. Look at the Headline section score
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      description: Only if it might be relevant — a rule misfiring almost never is.
+      placeholder: Firefox 141 on Windows 11 / Safari on iPhone 13
+    validations:
+      required: false
+
+  - type: input
+    id: where-running
+    attributes:
+      label: Where were you running it?
+      placeholder: The GitHub Pages site / npm run dev on commit abc1234
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before you post
+      options:
+        - label: I have removed anything from this report that I would not want public.
+          required: true
+        - label: I searched existing issues and this is not already reported.
+          required: false

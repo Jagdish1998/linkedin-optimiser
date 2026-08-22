@@ -1,0 +1,74 @@
+name: ✨ Feature request
+description: An idea that is not a rule — a screen, an export, a role track, a workflow.
+title: '[Feature]: '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a new profile check, use **Suggest a rule** instead — it asks the right
+        questions and is usually a smaller change than it looks.
+
+        Two constraints worth knowing before you write, because they rule some
+        ideas out entirely:
+
+        - **No network calls for analysis.** Everything runs in the browser. An
+          idea that needs a server or an API key for the core flow will not land.
+        - **No LinkedIn scraping**, and nothing that invents facts about a user.
+          See [CONTRIBUTING.md](https://github.com/Jagdish1998/linkedin-optimiser/blob/main/CONTRIBUTING.md#standards-we-hold-to).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is the problem?
+      description: Describe what you were trying to do, not the solution yet.
+      placeholder: |
+        I wanted to compare my profile before and after a rewrite, and I ended up
+        screenshotting the score because there was no other way.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would you like it to do?
+      validations:
+        required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the app?
+      options:
+        - The form and how you get text into it
+        - The score, findings, or "start here" panel
+        - Rewrites
+        - Keyword coverage / role tracks
+        - Import (PDF or otherwise)
+        - Export, sharing, or printing
+        - Accessibility
+        - Docs, tests, or tooling
+        - Something else
+      default: 8
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Anything you tried or considered instead?
+      description: Including "I use another tool for this, and here is what it gets right".
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Does it fit the constraints?
+      options:
+        - label: It works with no server and no account — everything stays in the browser.
+          required: false
+        - label: It does not need LinkedIn data beyond what the user pastes or exports themselves.
+          required: false
+        - label: I would be up for helping build it.
+          required: false
