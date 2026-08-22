@@ -133,6 +133,114 @@
   border-radius: var(--radius-field);
 }
 
+/* ------------------------------------------------------------------ colour --- */
+
+/* Gradient-filled text, for display headings only.
+ *
+ * **Display only** is a contrast constraint, not a style preference. A gradient
+ * has no single contrast ratio, so the guarantee has to hold at every stop, and
+ * `--gradient-text`'s middle stop is 4.21:1 on `--ui-sunken` — over the 3:1 that
+ * large text owes, under the 4.5:1 that body text owes. Every current use is 30px
+ * bold or larger. Putting this on a label or a paragraph would fail AA; use
+ * `text-brand-600` there instead.
+ *
+ * `color: transparent` is what makes the clipped background visible, so the
+ * fallback ordering matters: the solid `color` is declared first and only then
+ * overridden, which means anything that drops `background-clip: text` still gets
+ * readable text rather than an invisible word. The two overrides below restore
+ * that fallback for print and for forced-colors/high-contrast mode, where a
+ * clipped gradient renders as nothing at all. */
+@utility gradient-text {
+  color: var(--gradient-text-fallback);
+  background-image: var(--gradient-text);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  /* A gradient clipped to glyphs can hairline-crop descenders. */
+  padding-bottom: 0.05em;
+}
+
+@media (forced-colors: active) {
+  .gradient-text {
+    background-image: none;
+    color: CanvasText;
+    -webkit-text-fill-color: CanvasText;
+  }
+}
+
+/* The soft coloured bloom behind the score ring and under selected tiles.
+   Purely decorative: always on an `aria-hidden` element. */
+@utility surface-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+/* Neon bloom for the score ring.
+ *
+ * A `drop-shadow` filter on the `<svg>` traces the arc that is actually drawn,
+ * so the glow follows the sweep for free — no second circle to keep in sync, and
+ * nothing added to the DOM (three tests index into `querySelectorAll('circle')`,
+ * so an extra `<circle>` would be a breaking change).
+ *
+ * The colour comes in as `--ring-glow`, set inline from `scoreTone().stroke`, so
+ * the bloom always matches the band. Dark mode pushes the radius wider: the same
+ * 8px bloom that reads as a soft halo on white is barely visible on near-black. */
+@utility ring-glow {
+  filter: drop-shadow(0 0 8px var(--ring-glow, transparent));
+  transition: filter 0.4s linear;
+}
+
+.dark .ring-glow {
+  filter: drop-shadow(0 0 16px var(--ring-glow, transparent));
+}
+
+/* ------------------------------------------------------------------ motion --- */
+
+/* Cards and tiles rise slightly under the cursor. `transform` and `box-shadow`
+   only — animating those two keeps the whole thing on the compositor, where
+   animating `top` or `height` would force layout on every frame. */
+@utility hover-lift {
+  transition:
+    transform 0.2s var(--ease-out-quint),
+    box-shadow 0.2s var(--ease-out-quint),
+    border-color 0.2s linear;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lifted);
+  }
+}
+
+/* A highlight that sweeps across a CTA on hover.
+ *
+ * The gradient is oversized (300%) and its position animated, rather than a
+ * translating pseudo-element, so there is nothing to clip and no extra stacking
+ * context to fight with the button's own focus ring. */
+@utility cta-sheen {
+  background-image: var(--gradient-cta);
+  background-size: 300% 100%;
+  background-position: 0 0;
+  transition: background-position 0.5s var(--ease-out-quint);
+
+  &:hover {
+    background-position: 100% 0;
+  }
+}
+
+/* Big, soft, out-of-focus colour washes for the hero background. Sized and
+   positioned by the caller; this only supplies the shape and the blur. */
+@utility blob {
+  position: absolute;
+  border-radius: var(--radius-pill);
+  filter: blur(56px);
+  opacity: 0.5;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dark .blob {
+  opacity: 0.32;
+}
+
 /* Print the report cleanly — people do share these with mentors and
    careers advisers. Chrome/Edge honour `print-color-adjust`. */
 @media print {
@@ -147,5 +255,18 @@
     box-shadow: none;
     border-color: #ccc;
     break-inside: avoid;
+  }
+  /* Decoration costs ink and prints as grey mud. Drop it, and un-clip the
+     gradient heading so the word is actually on the page. */
+  .blob {
+    display: none !important;
+  }
+  .gradient-text {
+    background-image: none !important;
+    color: #000 !important;
+    -webkit-text-fill-color: #000 !important;
+  }
+  .surface-glow {
+    box-shadow: none !important;
   }
 }

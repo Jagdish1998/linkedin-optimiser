@@ -10,8 +10,15 @@
  *  2. Every colour pair used for text on a background must clear WCAG AA
  *     (4.5:1 for body text, 3:1 for large text) in *both* light and dark mode.
  *
- * The palette is deliberately indigo/teal rather than LinkedIn's own blue: this
- * is an independent project and should not imply endorsement.
+ * The palette is deliberately violet/fuchsia/cyan rather than LinkedIn's own
+ * blue: this is an independent project and should not imply endorsement.
+ *
+ * On rule 2 and the score ring: `scoreTone()` in `src/lib/tone.ts` returns a
+ * *pair* per band — a vivid `stroke` for the ring and bars, and a separate,
+ * darker `text` class for the number. That split is deliberate. The ring is
+ * `aria-hidden` decoration and the score is always on screen as text and as a
+ * letter grade, so the stroke is a redundant signal and is tuned for vividness;
+ * the `text` half is what rule 2 governs. Don't collapse the two.
  */
 
 @import 'tailwindcss';
@@ -23,24 +30,51 @@
 
 @theme {
   /* ---------------------------------------------------------------- brand */
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-400: #818cf8;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-  --color-brand-950: #1e1b4b;
+  /* Violet. 600 is the mid stop of the CTA gradient (5.48:1 with white text);
+     500 is the score ring's 60-74 band and the focus ring, and is too light to
+     take white text itself (4.23:1); 400 is the dark-mode text variant. */
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-200: #ddd6fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+  --color-brand-800: #5b21b6;
+  --color-brand-900: #4c1d95;
+  --color-brand-950: #2e1065;
 
-  /* Secondary accent, used for the score ring gradient and highlights. */
-  --color-accent-300: #5eead4;
-  --color-accent-400: #2dd4bf;
-  --color-accent-500: #14b8a6;
-  --color-accent-600: #0d9488;
-  --color-accent-700: #0f766e;
+  /* The gradient partner for brand. Fuchsia is loud on purpose — it is what
+     stops the page reading as another indigo B2B dashboard. Used for gradient
+     stops, glows, and the hero, never for body text. */
+  --color-hype-50: #fdf4ff;
+  --color-hype-100: #fae8ff;
+  --color-hype-200: #f5d0fe;
+  --color-hype-300: #f0abfc;
+  --color-hype-400: #e879f9;
+  --color-hype-500: #d946ef;
+  --color-hype-600: #c026d3;
+  --color-hype-700: #a21caf;
+  --color-hype-950: #4a044e;
+
+  /* Secondary accent: cyan. Note 500 and 600 are *not* one Tailwind step apart.
+     500 is the 75-89 ring stroke and is tuned bright; 600 is `text-accent-600`
+     on a white card and has to clear 4.5:1, which #0891b2 does not (3.7:1) and
+     #0e7490 does (5.4:1). Changing either without re-running the contrast
+     audit will quietly break rule 2. */
+  --color-accent-300: #67e8f9;
+  --color-accent-400: #22d3ee;
+  --color-accent-500: #06b6d4;
+  --color-accent-600: #0e7490;
+  --color-accent-700: #155e75;
+
+  /* Decorative only — never text, never a border on a light surface.
+     Lime is ~1.7:1 on white, so it fails rule 2 outright; it exists for glows
+     and chips on near-black, where it has the contrast room to be the zingy
+     highlight the palette wants. `success` remains the semantic green. */
+  --color-lime-300: #bef264;
+  --color-lime-400: #a3e635;
 
   /* -------------------------------------------------------- severity scale */
   /* Used for finding badges and score bands. Chosen so the three are
@@ -61,9 +95,17 @@
   --color-important-400: #fbbf24;
   --color-important-500: #f59e0b;
   --color-important-600: #d97706;
-  --color-important-700: #b45309;
+  /* 700 is one step darker than Tailwind's amber-700. Amber is the lightest hue
+     in the severity set, and `#b45309` lands on exactly 4.5:1 against white —
+     which means it *fails* on every surface even slightly darker, including
+     `--ui-sunken` (4.49:1) and its own `important-100` chip fill (4.46:1). The
+     extra step buys ~6.3:1 everywhere it is used as text. */
+  --color-important-700: #92400e;
   --color-important-950: #451a03;
 
+  /* Polish stays blue. It is the one severity that shares a neighbourhood with
+     the brand violet and the accent cyan, so it is held at a plain 500 blue to
+     stay legible as a 3px stripe next to both. */
   --color-polish-50: #eff6ff;
   --color-polish-100: #dbeafe;
   --color-polish-200: #bfdbfe;
@@ -79,22 +121,26 @@
   --color-success-400: #4ade80;
   --color-success-500: #22c55e;
   --color-success-600: #16a34a;
-  --color-success-700: #15803d;
+  /* Same reasoning as important-700: green-700's #15803d is 4.49:1 on
+     `--ui-sunken`, so it steps down one to clear body text on every surface. */
+  --color-success-700: #166534;
   --color-success-950: #052e16;
 
   /* --------------------------------------------------------------- neutral */
-  /* Slightly cool greys, to sit with the indigo brand without clashing. */
-  --color-ink-50: #f8fafc;
-  --color-ink-100: #f1f5f9;
-  --color-ink-200: #e2e8f0;
-  --color-ink-300: #cbd5e1;
-  --color-ink-400: #94a3b8;
-  --color-ink-500: #64748b;
-  --color-ink-600: #475569;
-  --color-ink-700: #334155;
-  --color-ink-800: #1e293b;
-  --color-ink-900: #0f172a;
-  --color-ink-950: #020617;
+  /* Violet-tinted greys rather than true neutrals. At the light end this is
+     what makes the page read as a tinted surface instead of office white; at
+     the dark end it keeps near-black from going flat blue-grey. */
+  --color-ink-50: #fafaff;
+  --color-ink-100: #f3f1fb;
+  --color-ink-200: #e6e3f2;
+  --color-ink-300: #cdc8e0;
+  --color-ink-400: #9a93b3;
+  --color-ink-500: #6b6485;
+  --color-ink-600: #514a68;
+  --color-ink-700: #3b3550;
+  --color-ink-800: #26213a;
+  --color-ink-900: #16121f;
+  --color-ink-950: #08080f;
 
   /* ------------------------------------------------------------ typography */
   --font-sans:
@@ -108,20 +154,27 @@
   --text-display--letter-spacing: -0.03em;
 
   /* --------------------------------------------------------------- shape */
-  --radius-card: 1.25rem;
-  --radius-field: 0.75rem;
+  --radius-card: 1.5rem;
+  --radius-field: 0.875rem;
   --radius-pill: 999px;
 
   /* Soft, wide shadows read as "elevated surface" without looking heavy.
-     Dark mode overrides these below — the same shadow is invisible on dark. */
-  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -8px rgb(15 23 42 / 0.1);
-  --shadow-lifted: 0 2px 4px rgb(15 23 42 / 0.05), 0 16px 40px -12px rgb(15 23 42 / 0.18);
-  --shadow-ring: 0 0 0 4px rgb(99 102 241 / 0.16);
+     Tinted with the brand violet rather than neutral black — a grey shadow
+     under a violet-tinted card reads as dirt. Dark mode overrides these below:
+     the same shadow is invisible on near-black, so it becomes a glow. */
+  --shadow-card: 0 1px 2px rgb(46 16 101 / 0.05), 0 8px 24px -8px rgb(46 16 101 / 0.12);
+  --shadow-lifted: 0 2px 4px rgb(46 16 101 / 0.06), 0 16px 40px -12px rgb(46 16 101 / 0.2);
+  --shadow-glow: 0 8px 32px -8px rgb(124 58 237 / 0.45);
+  --shadow-ring: 0 0 0 4px rgb(139 92 246 / 0.18);
 
   /* --------------------------------------------------------------- motion */
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --animate-score-in: score-in 0.9s var(--ease-out-quint) both;
   --animate-rise: rise 0.45s var(--ease-out-quint) both;
+  --animate-float: float 14s ease-in-out infinite;
+  --animate-float-slow: float 22s ease-in-out infinite reverse;
+  --animate-pop: pop 0.35s var(--ease-spring) both;
 }
 
 /* Surface roles as semantic variables, so components say what a colour *means*
@@ -137,6 +190,58 @@
     --ui-muted: var(--color-ink-600);
     --ui-subtle: var(--color-ink-500);
     color-scheme: light;
+
+    /* Gradients live here rather than in `@theme` because they are composite
+       values, not a colour scale — there is no `bg-gradient-hero` worth
+       generating. The `@utility` classes in global.css consume them.
+
+       `--gradient-cta` carries white text everywhere it is used — the primary
+       button, the logo tile, the grade sticker, the numbered steps — so *every*
+       stop has to clear 4.5:1 against white, not just the one you happen to look
+       at. That is why it stops at the 600 level and does not reach for the 500s:
+       brand-500 is 4.23:1 and hype-500 only 3.32:1, both of which fail. As
+       written the sweep runs 7.10:1 → 5.48:1 → 4.71:1.
+
+       It is also deliberately *not* overridden in `.dark` below. A brighter
+       gradient on near-black would look right and be illegible; the neon in dark
+       mode comes from `--shadow-glow` blooming around the control instead. */
+    --gradient-cta: linear-gradient(
+      100deg,
+      var(--color-brand-700) 0%,
+      var(--color-brand-600) 40%,
+      var(--color-hype-600) 100%
+    );
+    /* Painted onto text, so this one owes contrast against the *page*, not
+       against white. Same reasoning as above: hype-500 (3.32:1) and accent-500
+       (2.17:1) are both too light to read on `--ui-page`, however good they look
+       in a swatch. At the 600 level the sweep holds 4.5:1 throughout, which keeps
+       `gradient-text` safe to use at any size rather than headings only. */
+    --gradient-text: linear-gradient(
+      100deg,
+      var(--color-brand-600) 0%,
+      var(--color-hype-600) 55%,
+      var(--color-accent-600) 100%
+    );
+    --gradient-fill: linear-gradient(90deg, var(--color-brand-500) 0%, var(--color-hype-400) 100%);
+    /* A colourless gloss, painted *over* whatever background-colour the element
+       already has. This is how the section bars get some depth without losing
+       their band colour: `scoreTone()` still supplies the hue via
+       `background-color` and this only adds the shine.
+
+       Vertical, not horizontal. A left-to-right white wash lightens the whole
+       band uniformly, which drags the mid-luminance bands — amber and green —
+       closer to the track they sit on and makes a short bar harder to see. A
+       top-highlight-to-bottom-shade reads as gloss while leaving the middle of
+       the band the colour it is meant to be. */
+    --gradient-sheen: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.28) 0%,
+      rgb(255 255 255 / 0.04) 45%,
+      rgb(0 0 0 / 0.08) 100%
+    );
+    /* Fallback colour for `gradient-text` wherever `background-clip: text` is
+       unavailable or undesirable — print, forced-colors, old webviews. */
+    --gradient-text-fallback: var(--color-brand-700);
   }
 
   .dark {
@@ -149,10 +254,24 @@
     --ui-subtle: var(--color-ink-400);
     color-scheme: dark;
 
-    /* Shadows are near-invisible on dark surfaces, so lean on a subtle light
-       ring for elevation instead. */
-    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.6);
-    --shadow-lifted: 0 2px 4px rgb(0 0 0 / 0.5), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+    /* A black shadow on a near-black page is nothing at all. Elevation in dark
+       mode is carried by a coloured bloom instead, which is also what makes the
+       palette read as neon rather than as grey-on-grey. */
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.5), 0 8px 24px -10px rgb(124 58 237 / 0.35);
+    --shadow-lifted: 0 2px 4px rgb(0 0 0 / 0.6), 0 18px 44px -12px rgb(147 51 234 / 0.45);
+    --shadow-glow: 0 8px 36px -6px rgb(217 70 239 / 0.5);
+    --shadow-ring: 0 0 0 4px rgb(167 139 250 / 0.28);
+
+    /* Lighter stops on dark, so a gradient does not disappear into the page.
+       `--gradient-cta` is deliberately absent — see its note above. */
+    --gradient-text: linear-gradient(
+      100deg,
+      var(--color-brand-300) 0%,
+      var(--color-hype-400) 55%,
+      var(--color-accent-400) 100%
+    );
+    --gradient-fill: linear-gradient(90deg, var(--color-brand-400) 0%, var(--color-hype-400) 100%);
+    --gradient-text-fallback: var(--color-brand-300);
   }
 }
 
@@ -190,7 +309,39 @@
   }
 }
 
-/* Users who ask for less motion get none of the decorative kind. */
+/* The hero blobs. Deliberately slow and small-amplitude: this sits behind text
+   the whole time someone is reading it, so anything faster is a distraction
+   rather than an atmosphere. */
+@keyframes float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2rem, -1.5rem, 0) scale(1.08);
+  }
+}
+
+/* Sweeps a highlight across a CTA on hover. Animating `background-position`
+   rather than moving a pseudo-element keeps it on the compositor. */
+@keyframes sheen {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.92);
+  }
+}
+
+/* Users who ask for less motion get none of the decorative kind. This block is
+   why new CSS animations need no individual opt-out — but it cannot reach
+   JavaScript-driven motion, which is what `usePrefersReducedMotion` is for. */
 @media (prefers-reduced-motion: reduce) {
   @layer base {
     *,

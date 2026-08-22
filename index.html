@@ -3,7 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>LinkedIn Optimiser</title>
+
+    <title>LinkedIn Optimiser — see what your profile is actually saying</title>
+    <meta
+      name="description"
+      content="A free, private LinkedIn profile review. Paste your headline, About, and experience and get a score out of 100 with specific fixes. No account, no upload — everything runs in your browser."
+    />
+
+    <!--
+      Relative `./`, not `/favicon.svg`.
+
+      The GitHub Pages build sets Vite's `base` to `/<repo>/`, so a root-absolute
+      href would resolve against the domain root and 404. This app is a single
+      page with hash anchors only, so the document URL is always the base and a
+      relative href is unambiguous under any base — including a fork with a
+      different repo name.
+
+      Declaring an icon at all is also what stops the browser's implicit
+      `/favicon.ico` probe, which was a live 404 before this.
+    -->
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+
+    <!-- Tints the browser chrome on mobile to match the page, in both schemes. -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fafaff" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#08080f" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="LinkedIn Optimiser" />
+    <meta
+      property="og:description"
+      content="Score your LinkedIn profile out of 100 and get specific fixes. Free, no account, nothing leaves your browser."
+    />
+    <meta name="twitter:card" content="summary" />
   </head>
   <body>
     <div id="root"></div>

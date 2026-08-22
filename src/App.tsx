@@ -7,6 +7,7 @@ import { Card, CardBody } from './components/ui/Card';
 import { ThemeToggle } from './components/ui/ThemeToggle';
 import { ToastProvider } from './components/ui/Toast';
 import { useToast } from './components/ui/toastContext';
+import { HeroPreview } from './features/analyzer/HeroPreview';
 import { ProfileForm } from './features/analyzer/ProfileForm';
 import { ReportPanel } from './features/analyzer/ReportPanel';
 import { ImportDialog } from './features/import/ImportDialog';
@@ -227,16 +228,21 @@ function AppShell() {
 
 function SiteHeader({ signedInAs }: { signedInAs: string | null }) {
   return (
-    <header className="no-print sticky top-0 z-30 border-b border-line bg-page/85 backdrop-blur">
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-page/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <a href="#analyser" className="flex items-center gap-2 no-underline">
+        <a href="#analyser" className="group flex items-center gap-2.5 no-underline">
           <span
             aria-hidden="true"
-            className="grid size-8 place-items-center rounded-field bg-brand-600 text-white dark:bg-brand-500 dark:text-brand-950"
+            className="grid size-9 place-items-center rounded-field text-white shadow-glow transition-transform duration-200 group-hover:scale-105"
+            style={{ backgroundImage: 'var(--gradient-cta)' }}
           >
-            <Sparkles className="size-4" />
+            <Sparkles className="size-4.5" />
           </span>
-          <span className="font-semibold tracking-tight text-strong">{APP_NAME}</span>
+          {/* `whitespace-nowrap` because the wordmark is the first thing to give
+              way when the header runs out of room: at 390px it was wrapping to
+              two lines and pushing the header to 65px tall. Better to let the
+              nav shrink than to break the name in half. */}
+          <span className="font-bold tracking-tight whitespace-nowrap text-strong">{APP_NAME}</span>
         </a>
 
         <nav className="flex items-center gap-2" aria-label="Site">
@@ -247,7 +253,7 @@ function SiteHeader({ signedInAs }: { signedInAs: string | null }) {
           ) : null}
           <a
             href="#how-it-works"
-            className="hidden rounded-field px-2.5 py-1.5 text-sm text-muted no-underline hover:bg-sunken hover:text-strong sm:inline-block"
+            className="hidden rounded-pill px-3 py-1.5 text-sm font-medium text-muted no-underline hover:bg-sunken hover:text-strong sm:inline-block"
           >
             How it works
           </a>
@@ -259,8 +265,13 @@ function SiteHeader({ signedInAs }: { signedInAs: string | null }) {
             size="sm"
             icon={<Code />}
           >
+            {/* Two labels, and which one is *visible* flips at `sm`. Below it the
+                link is icon-only and the name comes from the hidden span; above
+                it the short visible word is the name. Both states keep the
+                accessible name equal to something a voice-control user would
+                actually say, and neither leaves the icon unlabelled. */}
             <span className="hidden sm:inline">GitHub</span>
-            <span className="sm:sr-only-live">Source on GitHub</span>
+            <span className="sr-only-live sm:hidden">Source on GitHub</span>
           </ButtonLink>
         </nav>
       </div>
@@ -268,62 +279,95 @@ function SiteHeader({ signedInAs }: { signedInAs: string | null }) {
   );
 }
 
+/**
+ * The out-of-focus colour washes behind the hero.
+ *
+ * `isolate` on the section plus `-z-10` here keeps them behind the text without
+ * putting them behind the page background. They drift on a 14–22 second cycle,
+ * which is slow enough to register as atmosphere rather than as something moving
+ * while you are trying to read — and the global reduced-motion rule stops them
+ * outright for anyone who has asked for that.
+ */
+function HeroBlobs() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <span className="blob top-[-6rem] left-[-4rem] size-72 animate-float bg-brand-400" />
+      <span className="blob top-[2rem] right-[-6rem] size-80 animate-float-slow bg-hype-400" />
+      <span className="blob bottom-[-8rem] left-[30%] size-64 animate-float-slow bg-accent-400" />
+    </div>
+  );
+}
+
 function Hero({ onImport, backend }: { onImport: () => void; backend: BackendConfig }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-10 sm:pt-16">
-      <div className="max-w-2xl">
-        <p className="inline-flex items-center gap-1.5 rounded-pill bg-sunken px-3 py-1 text-xs font-medium text-muted">
-          <ShieldCheck aria-hidden="true" className="size-3.5" />
-          Free, open source, no account
-        </p>
+    <section className="relative isolate mx-auto max-w-6xl px-4 pt-10 pb-4 sm:pt-16">
+      <HeroBlobs />
 
-        <h1 className="mt-4 text-display font-semibold tracking-tight text-strong">
-          Find out what your LinkedIn profile is actually saying.
-        </h1>
+      <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-12">
+        <div>
+          <p className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-card/70 px-3 py-1 text-xs font-semibold text-muted backdrop-blur">
+            <ShieldCheck
+              aria-hidden="true"
+              className="size-3.5 text-success-600 dark:text-success-400"
+            />
+            Free, open source, no account
+          </p>
 
-        <p className="mt-4 text-lg leading-relaxed text-muted">
-          Paste your headline, About, and experience below. You will get a score, the specific
-          reasons behind it, and rewrites you can copy — checked against the same things a recruiter
-          skims for in six seconds.
-        </p>
+          <h1 className="mt-4 text-display font-bold tracking-tight text-strong">
+            Find out what your LinkedIn profile is{' '}
+            <span className="gradient-text">actually saying</span>.
+          </h1>
 
-        {/* This is load-bearing, not marketing. The reason someone will paste
-            their unpublished CV into a stranger's website is that they can see
-            it never leaves the tab — so it is stated before the first field. */}
-        <p className="mt-5 flex items-start gap-2 rounded-field border border-success-200 bg-success-50 p-3.5 text-sm text-success-700 dark:border-success-700 dark:bg-success-950 dark:text-success-100">
-          <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          <span>
-            <strong className="font-semibold">Everything runs in your browser.</strong> Nothing is
-            uploaded, there is no server, and no account is needed. Your draft is saved only to this
-            browser, and “Clear my data” removes it for good.
-          </span>
-        </p>
+          <p className="mt-4 text-lg leading-relaxed text-muted">
+            Paste your headline, About, and experience below. You will get a score, the specific
+            reasons behind it, and rewrites you can copy — checked against the same things a
+            recruiter skims for in six seconds.
+          </p>
 
-        <div className="mt-6 flex flex-wrap gap-2.5">
-          <Button
-            size="lg"
-            icon={<Sparkles />}
-            onClick={() =>
-              document
-                .getElementById('section-headline')
-                ?.querySelector<HTMLElement>('input, textarea')
-                ?.focus()
-            }
-          >
-            Start with my headline
-          </Button>
-          <Button size="lg" variant="secondary" icon={<FileUp />} onClick={onImport}>
-            Import LinkedIn PDF
-          </Button>
-          {/* Rendered only when a backend answered and reported working OAuth.
-              Sign-in is cosmetic by necessity: LinkedIn's OIDC scopes return
-              name, picture, and email — never the headline or About — so it is
-              labelled honestly rather than implied to auto-fill the form. */}
-          {backend.oauthEnabled && backend.authUrl ? (
-            <ButtonLink size="lg" href={backend.authUrl} icon={<LogIn />}>
-              Sign in with LinkedIn
-            </ButtonLink>
-          ) : null}
+          {/* This is load-bearing, not marketing. The reason someone will paste
+              their unpublished CV into a stranger's website is that they can see
+              it never leaves the tab — so it is stated before the first field. */}
+          <p className="mt-5 flex items-start gap-2.5 rounded-card border border-success-200 bg-success-50 p-4 text-sm text-success-700 dark:border-success-600 dark:bg-success-950 dark:text-success-100">
+            <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+            <span>
+              <strong className="font-semibold">Everything runs in your browser.</strong> Nothing is
+              uploaded, there is no server, and no account is needed. Your draft is saved only to
+              this browser, and “Clear my data” removes it for good.
+            </span>
+          </p>
+
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <Button
+              size="lg"
+              icon={<Sparkles />}
+              onClick={() =>
+                document
+                  .getElementById('section-headline')
+                  ?.querySelector<HTMLElement>('input, textarea')
+                  ?.focus()
+              }
+            >
+              Start with my headline
+            </Button>
+            <Button size="lg" variant="secondary" icon={<FileUp />} onClick={onImport}>
+              Import LinkedIn PDF
+            </Button>
+            {/* Rendered only when a backend answered and reported working OAuth.
+                Sign-in is cosmetic by necessity: LinkedIn's OIDC scopes return
+                name, picture, and email — never the headline or About — so it is
+                labelled honestly rather than implied to auto-fill the form. */}
+            {backend.oauthEnabled && backend.authUrl ? (
+              <ButtonLink size="lg" href={backend.authUrl} icon={<LogIn />}>
+                Sign in with LinkedIn
+              </ButtonLink>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Hidden below `lg` rather than stacked: on a phone it would push the
+            first real field a full screen further down to show a picture of one. */}
+        <div className="hidden lg:block">
+          <HeroPreview />
         </div>
       </div>
     </section>
@@ -336,9 +380,10 @@ function EmptyScorePanel() {
       <CardBody className="space-y-3 text-center">
         <span
           aria-hidden="true"
-          className="mx-auto grid size-12 place-items-center rounded-pill bg-sunken text-subtle"
+          className="mx-auto grid size-14 place-items-center rounded-pill text-white shadow-glow"
+          style={{ backgroundImage: 'var(--gradient-cta)' }}
         >
-          <Sparkles className="size-5" />
+          <Sparkles className="size-6" />
         </span>
         <h2 className="text-base font-semibold text-strong">Your score appears here</h2>
         <p className="text-sm text-muted">
@@ -378,8 +423,8 @@ function HowItWorks() {
       className="border-t border-line bg-sunken"
     >
       <div className="mx-auto max-w-6xl px-4 py-14">
-        <h2 id="how-it-works-title" className="text-2xl font-semibold tracking-tight text-strong">
-          How it works
+        <h2 id="how-it-works-title" className="text-3xl font-bold tracking-tight text-strong">
+          How it <span className="gradient-text">works</span>
         </h2>
         <p className="mt-2 max-w-2xl text-muted">
           No black box and no AI guessing at your career. It is a set of readable rules — you can
@@ -388,14 +433,18 @@ function HowItWorks() {
 
         <ol className="mt-8 grid gap-4 sm:grid-cols-2">
           {STEPS.map((step, index) => (
-            <li key={step.title} className="rounded-card border border-line bg-card p-5">
+            <li
+              key={step.title}
+              className="hover-lift rounded-card border border-line bg-card p-5 shadow-card"
+            >
               <span
                 aria-hidden="true"
-                className="grid size-7 place-items-center rounded-pill bg-brand-600 text-xs font-semibold text-white dark:bg-brand-500 dark:text-brand-950"
+                className="grid size-9 place-items-center rounded-field text-sm font-bold text-white shadow-glow"
+                style={{ backgroundImage: 'var(--gradient-cta)' }}
               >
                 {index + 1}
               </span>
-              <h3 className="mt-3 font-semibold text-strong">{step.title}</h3>
+              <h3 className="mt-3.5 font-semibold text-strong">{step.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>
             </li>
           ))}
@@ -411,7 +460,12 @@ function SiteFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
         <p>
           {APP_NAME} — MIT licensed.{' '}
-          <a href={REPO_URL} target="_blank" rel="noreferrer noopener" className="underline">
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="font-medium text-brand-600 underline decoration-brand-300 decoration-2 underline-offset-2 hover:text-hype-600 dark:text-brand-300 dark:decoration-brand-500 dark:hover:text-hype-400"
+          >
             Contributions welcome
           </a>
           .

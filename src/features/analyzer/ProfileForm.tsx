@@ -1,4 +1,5 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { GraduationCap, Plus, Radar, Trash2, TrendingUp, Users } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { LIMITS } from '../../core/data/limits';
 import { groupedRoleTracks } from '../../core/data/roleKeywords';
 import { AUDIENCE_LABELS } from '../../core/scoring';
@@ -37,6 +38,22 @@ function nextEntryId(existing: readonly ExperienceEntry[]): string {
   while (taken.has(`entry-${n}`)) n += 1;
   return `entry-${n}`;
 }
+
+/**
+ * A glyph per audience, so the four tiles are scannable at a glance rather than
+ * four paragraphs to read.
+ *
+ * This lives here and not beside `AUDIENCE_LABELS` in `src/core/scoring.ts`
+ * deliberately: `core/` is the pure engine and imports nothing from React or the
+ * UI. A `lucide-react` import there would drag the icon library into the
+ * scoring tests and into anything that ever reuses the engine headlessly.
+ */
+const AUDIENCE_ICONS: Record<AudienceMode, ReactNode> = {
+  student: <GraduationCap />,
+  jobSeeker: <Radar />,
+  professional: <TrendingUp />,
+  recruiter: <Users />,
+};
 
 function ScorePip({ score }: { score: number | null }) {
   if (score === null) {
@@ -101,6 +118,7 @@ export function ProfileForm({ profile, mode, report, onChange, onModeChange }: P
               value,
               label: AUDIENCE_LABELS[value].label,
               description: AUDIENCE_LABELS[value].blurb,
+              icon: AUDIENCE_ICONS[value],
             }))}
           />
 

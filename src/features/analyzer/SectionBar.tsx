@@ -40,12 +40,15 @@ export function SectionBar({ section, onSelect }: SectionBarProps) {
         </span>
       </div>
 
-      <div className="mt-1.5 h-2 overflow-hidden rounded-pill bg-sunken">
+      <div className="mt-1.5 h-2.5 overflow-hidden rounded-pill bg-sunken">
         <div
           className="h-full rounded-pill transition-[width] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{
             width: scored ? `${score}%` : '0%',
             backgroundColor: tone.stroke,
+            // A colourless shine over the band colour, so the fill has some
+            // depth without losing the hue that says which band it is in.
+            backgroundImage: 'var(--gradient-sheen)',
           }}
         />
       </div>
@@ -64,7 +67,7 @@ export function SectionBar({ section, onSelect }: SectionBarProps) {
     <button
       type="button"
       onClick={() => onSelect(section.section)}
-      className="w-full rounded-field p-2 text-left transition-colors hover:bg-sunken"
+      className="hover-lift w-full rounded-field border border-transparent p-2.5 text-left hover:border-line hover:bg-sunken"
     >
       {content}
       <span className="sr-only-live">Jump to the {section.label} section of the form</span>

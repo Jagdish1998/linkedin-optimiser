@@ -5,24 +5,32 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
 type Size = 'sm' | 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
-  primary:
-    'bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 dark:bg-brand-500 dark:hover:bg-brand-400 dark:hover:text-brand-950',
-  secondary: 'border border-line bg-card text-strong hover:bg-sunken',
+  // `cta-sheen` supplies the violet→fuchsia gradient *and* the hover sweep, so
+  // there is no `bg-*` here to conflict with it. Every stop of `--gradient-cta`
+  // is picked to clear 4.5:1 against white — the fuchsia end is the tightest at
+  // 4.71:1 — which is why that token stays at the 600 level in both modes.
+  primary: 'cta-sheen text-white shadow-glow hover:shadow-lifted',
+  secondary:
+    'border border-line bg-card text-strong hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 dark:hover:border-brand-500/50 dark:hover:bg-brand-950 dark:hover:text-brand-100',
   ghost: 'text-muted hover:bg-sunken hover:text-strong',
   danger:
-    'border border-critical-200 bg-critical-50 text-critical-700 hover:bg-critical-100 dark:border-critical-700 dark:bg-critical-950 dark:text-critical-100 dark:hover:bg-critical-700/40',
+    'border border-critical-200 bg-critical-50 text-critical-700 hover:bg-critical-100 dark:border-critical-600 dark:bg-critical-950 dark:text-critical-100 dark:hover:bg-critical-700/40',
 };
 
 const SIZES: Record<Size, string> = {
-  sm: 'h-8 gap-1.5 px-3 text-sm',
-  md: 'h-10 gap-2 px-4 text-sm',
+  sm: 'h-8 gap-1.5 px-3.5 text-sm',
+  md: 'h-10 gap-2 px-4.5 text-sm',
   lg: 'h-12 gap-2.5 px-6 text-base',
 };
 
 const BASE = cn(
-  'inline-flex shrink-0 items-center justify-center rounded-field font-medium no-underline',
-  'transition-[background-color,color,box-shadow,transform] duration-150',
-  'active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50'
+  // Pill rather than a rounded rectangle: it is the single biggest cue that this
+  // is a consumer app and not an enterprise dashboard.
+  'inline-flex shrink-0 items-center justify-center rounded-pill font-semibold no-underline',
+  'transition-[background-color,border-color,color,box-shadow,transform] duration-150',
+  // A press that gives slightly under the finger. `transform` only, so it costs
+  // no layout, and the global reduced-motion rule flattens it to nothing.
+  'active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50'
 );
 
 /** Decorative icon slot: hidden from the a11y tree, since the label carries it. */

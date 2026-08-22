@@ -150,7 +150,24 @@ export function ImportDialog({ open, onClose, onApply }: ImportDialogProps) {
                   : 'border-line hover:bg-sunken'
               )}
             >
-              <FileUp aria-hidden="true" className="size-7 text-subtle" />
+              {/* The same gradient tile the logo, the numbered steps and the
+                  empty score panel use. It is here because this is the primary
+                  action in the dialog and a grey glyph made it read as disabled
+                  — and because the dialog was otherwise the one surface in the
+                  app with no colour in it at all.
+
+                  A tile rather than a tinted glyph: `gradient-text` is
+                  documented display-only, and the audit only clears it at the
+                  3:1 large-text threshold. White on the gradient clears the
+                  strict 4.5:1 at every stop, so the colour goes behind the
+                  glyph instead of into it. */}
+              <span
+                aria-hidden="true"
+                className="grid size-11 place-items-center rounded-field text-white shadow-glow"
+                style={{ backgroundImage: 'var(--gradient-cta)' }}
+              >
+                <FileUp className="size-5" />
+              </span>
               <span className="text-sm font-medium text-strong">
                 Drop your PDF here, or click to choose
               </span>
@@ -166,7 +183,7 @@ export function ImportDialog({ open, onClose, onApply }: ImportDialogProps) {
             {stage.name === 'error' ? (
               <p
                 role="alert"
-                className="rounded-field border border-critical-200 bg-critical-50 p-3 text-sm text-critical-700 dark:border-critical-700 dark:bg-critical-950 dark:text-critical-100"
+                className="rounded-field border border-critical-200 bg-critical-50 p-3 text-sm text-critical-700 dark:border-critical-600 dark:bg-critical-950 dark:text-critical-100"
               >
                 {stage.message}
               </p>
@@ -243,7 +260,7 @@ function ReviewStep({ parsed }: { parsed: ParsedProfile }) {
       </dl>
 
       {parsed.warnings.length > 0 ? (
-        <div className="rounded-field border border-important-200 bg-important-50 p-3 dark:border-important-700 dark:bg-important-950">
+        <div className="rounded-field border border-important-200 bg-important-50 p-3 dark:border-important-600 dark:bg-important-950">
           <h4 className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-important-700 uppercase dark:text-important-100">
             <AlertTriangle aria-hidden="true" className="size-3.5" />
             Check these

@@ -112,7 +112,11 @@ export function ReportPanel({ report, profile, onJumpToSection, onClearData }: R
             <ol className="space-y-2">
               {report.topFixes.map((finding, index) => (
                 <li key={finding.id} className="flex gap-3">
-                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-pill bg-brand-600 text-xs font-semibold text-white dark:bg-brand-500">
+                  {/* The rank is real content, so the digit owes 4.5:1. White on
+                      brand-500 is only 4.23:1, so dark mode inverts to a bright
+                      chip with a near-black digit (5.61:1) rather than dimming
+                      it — which also happens to look better on near-black. */}
+                  <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-pill bg-brand-600 text-xs font-semibold text-white dark:bg-brand-400 dark:text-brand-950">
                     {index + 1}
                   </span>
                   <div className="min-w-0">
@@ -146,7 +150,7 @@ export function ReportPanel({ report, profile, onJumpToSection, onClearData }: R
           />
 
           {report.findings.length === 0 ? (
-            <p className="rounded-field border border-success-200 bg-success-50 p-4 text-sm text-success-700 dark:border-success-700 dark:bg-success-950 dark:text-success-100">
+            <p className="rounded-field border border-success-200 bg-success-50 p-4 text-sm text-success-700 dark:border-success-600 dark:bg-success-950 dark:text-success-100">
               Every check passed. Worth re-running this after your next role or project — the advice
               shifts as your profile grows.
             </p>

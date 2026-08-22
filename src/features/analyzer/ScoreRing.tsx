@@ -1,5 +1,7 @@
+import type { CSSProperties } from 'react';
 import { GRADE_BLURBS } from '../../core/scoring';
 import type { Grade } from '../../core/types';
+import { useCountUp } from '../../hooks/useCountUp';
 import { cn } from '../../lib/cn';
 import { scoreTone } from '../../lib/tone';
 
@@ -25,11 +27,17 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
  *     out as the user edits, without them having to go looking for it.
  *  3. The sweep is animated with `stroke-dashoffset`, which the global
  *     `prefers-reduced-motion` rule reduces to nothing for users who ask.
+ *
+ * The big number counts up to each new score rather than snapping. Note it is
+ * `counted` that gets rendered visually and `clamped` that gets announced: the
+ * live region must carry the settled figure, or a screen reader receives one
+ * announcement per animation frame. `useCountUp` documents the rest.
  */
 export function ScoreRing({ score, grade, className }: ScoreRingProps) {
   const clamped = Math.max(0, Math.min(100, score));
   const tone = scoreTone(clamped);
   const offset = CIRCUMFERENCE * (1 - clamped / 100);
+  const counted = useCountUp(clamped);
 
   return (
     <div className={cn('flex flex-col items-center', className)}>
@@ -40,7 +48,11 @@ export function ScoreRing({ score, grade, className }: ScoreRingProps) {
           height={SIZE}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           // Start the sweep at 12 o'clock instead of 3.
-          className="-rotate-90"
+          className="ring-glow -rotate-90"
+          // `--ring-glow` feeds the `drop-shadow` in the `ring-glow` utility.
+          // The cast is because React's CSSProperties has no index signature for
+          // custom properties; the value is a plain string either way.
+          style={{ '--ring-glow': tone.stroke } as CSSProperties}
         >
           <circle
             cx={SIZE / 2}
@@ -69,16 +81,28 @@ export function ScoreRing({ score, grade, className }: ScoreRingProps) {
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={cn('text-5xl font-semibold tracking-tight tabular-nums', tone.text)}>
-            {clamped}
+          <span className={cn('text-6xl font-bold tracking-tight tabular-nums', tone.text)}>
+            {counted}
           </span>
-          <span className="text-xs font-medium tracking-wide text-subtle uppercase">
+          <span className="text-[0.65rem] font-semibold tracking-[0.12em] text-subtle uppercase">
             out of 100
           </span>
         </div>
+
+        {/* The grade as a sticker. `aria-hidden` because the live region below
+            already reads "Grade B · 72/100" — announcing the letter twice is
+            noise, and this is decoration on top of information that is already
+            there. */}
+        <div
+          aria-hidden="true"
+          className="absolute bottom-0 left-1/2 grid size-11 -translate-x-1/2 translate-y-1/4 place-items-center rounded-pill border-2 border-card text-lg font-bold text-white shadow-lifted"
+          style={{ backgroundImage: 'var(--gradient-cta)' }}
+        >
+          {grade}
+        </div>
       </div>
 
-      <div aria-live="polite" className="mt-4 text-center">
+      <div aria-live="polite" className="mt-7 text-center">
         <p className="text-sm font-semibold text-strong">
           Grade {grade} · {clamped}/100
         </p>

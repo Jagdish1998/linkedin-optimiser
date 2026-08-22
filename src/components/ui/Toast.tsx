@@ -66,8 +66,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               'pointer-events-auto flex max-w-sm items-start gap-2.5 rounded-field border px-3.5 py-2.5 text-sm shadow-lifted',
               'animate-rise',
               toast.tone === 'success'
-                ? 'border-success-200 bg-success-50 text-success-700 dark:border-success-700 dark:bg-success-950 dark:text-success-100'
-                : 'border-critical-200 bg-critical-50 text-critical-700 dark:border-critical-700 dark:bg-critical-950 dark:text-critical-100'
+                ? 'border-success-200 bg-success-50 text-success-700 dark:border-success-600 dark:bg-success-950 dark:text-success-100'
+                : 'border-critical-200 bg-critical-50 text-critical-700 dark:border-critical-600 dark:bg-critical-950 dark:text-critical-100'
             )}
           >
             <span aria-hidden="true" className="mt-0.5 [&>svg]:size-4">

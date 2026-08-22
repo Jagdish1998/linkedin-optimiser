@@ -4,18 +4,45 @@ import { cn } from '../../lib/cn';
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   /** Raises the shadow. For the score panel, which sits above the form. */
   elevated?: boolean;
+  /** Adds a lift on hover. For cards that are themselves clickable. */
+  interactive?: boolean;
 }
 
-export function Card({ className, elevated = false, ...props }: CardProps) {
+export function Card({
+  className,
+  elevated = false,
+  interactive = false,
+  children,
+  ...props
+}: CardProps) {
   return (
     <div
       className={cn(
-        'rounded-card border border-line bg-card',
+        // `relative` is for the gradient top edge below.
+        'relative rounded-card border border-line bg-card',
         elevated ? 'shadow-lifted' : 'shadow-card',
+        interactive && 'hover-lift',
         className
       )}
       {...props}
-    />
+    >
+      {/* A streak of gradient along the top of an elevated card — decorative, and
+          a sibling rather than a border because `border-image` and
+          `border-radius` do not cooperate.
+
+          Inset by 2rem, which is more than the 1.5rem corner radius, so it stays
+          on the flat part of the edge. Running it full-width would need
+          `overflow-hidden` on the card, and that would clip the score ring's
+          glow. */}
+      {elevated ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-x-8 top-0 h-0.5 rounded-pill"
+          style={{ backgroundImage: 'var(--gradient-cta)' }}
+        />
+      ) : null}
+      {children}
+    </div>
   );
 }
 

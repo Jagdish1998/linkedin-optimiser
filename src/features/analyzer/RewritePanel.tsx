@@ -139,7 +139,7 @@ export function RewritePanel({ rewrites }: { rewrites: RewriteSet }) {
           description="Scaffolds built from what you have written — a starting point, not finished copy."
         />
 
-        <p className="rounded-field border border-important-200 bg-important-50 p-3 text-sm text-important-700 dark:border-important-700 dark:bg-important-950 dark:text-important-100">
+        <p className="rounded-field border border-important-200 bg-important-50 p-3 text-sm text-important-700 dark:border-important-600 dark:bg-important-950 dark:text-important-100">
           <strong className="font-semibold">
             Fill in every highlighted gap before you publish.
           </strong>{' '}

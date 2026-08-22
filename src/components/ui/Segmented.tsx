@@ -6,6 +6,14 @@ export interface SegmentedOption<T extends string> {
   label: ReactNode;
   /** Shown under the label on wider screens. Keep it to a few words. */
   description?: string;
+  /**
+   * Decorative glyph above the label.
+   *
+   * Rendered inside an `aria-hidden` wrapper, so it never joins the option's
+   * accessible name — the name has to stay exactly the label, and a test asserts
+   * that. Same pattern as `Badge`'s icon slot.
+   */
+  icon?: ReactNode;
 }
 
 export interface SegmentedProps<T extends string> {
@@ -33,6 +41,12 @@ export interface SegmentedProps<T extends string> {
  *  - **Arrow keys select as they move**, which is the standard behaviour for a
  *    radio group and is why Home/End are wired up too.
  *  - **Wrapping**, so Right on the last option returns to the first.
+ *
+ * On the layout: the tiles are stretched to a common height (`items-stretch`
+ * plus a `min-h` floor) rather than left to size themselves. Four labels of
+ * different lengths wrap to different line counts, and in an auto-height grid
+ * that leaves the row visibly ragged — which is a poor first impression from the
+ * first control on the page.
  */
 export function Segmented<T extends string>({
   label,
@@ -42,6 +56,13 @@ export function Segmented<T extends string>({
   className,
 }: SegmentedProps<T>) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  // The common-height floor only applies once something needs the vertical room.
+  // Without it a three-word group of icon-less options gets tiles twice as tall
+  // as their content.
+  const hasIcons = options.some((option) => option.icon);
+  // Whether the labels need to reserve a second line. See the note on the label
+  // span below — this is what keeps the descriptions on a shared baseline.
+  const hasDescriptions = options.some((option) => option.description);
 
   const move = (from: number, delta: number) => {
     const count = options.length;
@@ -84,8 +105,8 @@ export function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       className={cn(
-        'grid gap-1 rounded-field border border-line bg-sunken p-1',
-        'grid-cols-2 sm:grid-cols-4',
+        'grid items-stretch gap-1.5 rounded-card border border-line bg-sunken p-1.5',
+        'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
         className
       )}
     >
@@ -105,17 +126,45 @@ export function Segmented<T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => onKeyDown(event, index)}
             className={cn(
-              'rounded-[0.5rem] px-3 py-2 text-center transition-colors duration-150',
+              'hover-lift flex flex-col items-start gap-1 rounded-field border p-3 text-left',
+              hasIcons && 'min-h-24',
               selected
-                ? 'bg-card text-strong shadow-card'
-                : 'text-muted hover:bg-card/60 hover:text-strong'
+                ? 'surface-glow border-brand-300 bg-card text-strong dark:border-brand-500/60'
+                : 'border-transparent text-muted hover:border-line hover:bg-card/70 hover:text-strong'
             )}
           >
-            <span className="block text-sm font-medium">{option.label}</span>
+            {option.icon ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'grid size-8 shrink-0 place-items-center rounded-field [&>svg]:size-4',
+                  selected
+                    ? 'bg-brand-600 text-white dark:bg-brand-500 dark:text-brand-950'
+                    : 'bg-card text-subtle'
+                )}
+              >
+                {option.icon}
+              </span>
+            ) : null}
+            {/* `min-h-10` is two lines of `leading-5`, reserved whether or not
+                this particular label needs the second one.
+
+                Equal tile heights alone do not make the row look aligned. One
+                label wrapping to two lines pushes only that tile's description
+                down, so the descriptions end up on four different baselines
+                inside four identically-sized boxes — which reads as sloppy in
+                exactly the way the ragged heights did. `leading-5` is stated
+                rather than inherited so the floor is provably two lines even if
+                the theme's `text-sm` line-height changes. */}
+            <span
+              className={cn('block text-sm leading-5 font-semibold', hasDescriptions && 'min-h-10')}
+            >
+              {option.label}
+            </span>
             {option.description ? (
               <span
                 className={cn(
-                  'mt-0.5 hidden text-xs leading-tight sm:block',
+                  'block text-xs leading-tight',
                   selected ? 'text-muted' : 'text-subtle'
                 )}
               >

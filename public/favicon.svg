@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="LinkedIn Optimiser">
+  <!--
+    The app icon: the same sparkle mark used as the logo in `SiteHeader` (lucide
+    `Sparkles`), on the brand violet-to-fuchsia gradient.
+
+    Drawn as *filled* stars rather than reusing lucide's stroked paths. At the
+    16px favicons actually render at, a 2px stroke on a 24px grid lands under
+    one device pixel and the glyph turns to grey mush. Filled shapes survive.
+
+    Hex values are inlined here on purpose: an SVG in `public/` is copied
+    verbatim and never sees the Tailwind pipeline, so it cannot read the tokens
+    in `src/styles/tokens.css`. These two stops are the `brand-600` and
+    `hype-500` tokens. Change them together.
+
+    Naming those tokens without their `color` custom-property prefix is not
+    sloppiness: SVG is XML, and XML forbids a double hyphen anywhere inside a
+    comment. Writing the property names in full made this file fail to parse,
+    so the browser rendered nothing at all.
+  -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7c3aed" />
+      <stop offset="1" stop-color="#d946ef" />
+    </linearGradient>
+  </defs>
+
+  <rect width="32" height="32" rx="8" fill="url(#tile)" />
+
+  <g fill="#ffffff">
+    <!-- Main sparkle. Quadratic controls sit near the centre, which is what
+         pinches the waist and reads as a star rather than a diamond. -->
+    <path
+      d="M14.5 6.5 Q18.5 13.5 25.5 17.5 Q18.5 21.5 14.5 28.5 Q10.5 21.5 3.5 17.5 Q10.5 13.5 14.5 6.5 Z"
+    />
+    <!-- Accent sparkle, top right. -->
+    <path d="M25 2 Q26.9 5.1 30 7 Q26.9 8.9 25 12 Q23.1 8.9 20 7 Q23.1 5.1 25 2 Z" opacity="0.92" />
+  </g>
+</svg>
