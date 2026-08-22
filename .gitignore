@@ -1,5 +1,53 @@
-node_modules
-dist
-.vscode
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Test output
+coverage/
+.vitest/
+
+# Third-party analysis output, not ours and not current. `overview.json` is a
+# snapshot of the tree taken before this build-out and hardcodes an absolute
+# local path; `overview_architecture.puml` holds a generation error rather than a
+# diagram. Regenerate them if you use that tool — don't publish these.
+overview.json
+overview_architecture.puml
+
+# Secrets — never commit these.
+# The OAuth backend reads LINKEDIN_CLIENT_SECRET from .env, so this line is the
+# thing standing between a contributor and a leaked credential. Leave it here.
+.env
+.env.*
+!.env.example
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+
+# Claude Code's per-machine settings. The shared `.claude/settings.json` is
+# committed; this one holds locally granted permissions and is not `*.local`.
+.claude/settings.local.json
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Logs
 npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+logs/
+*.log
+
+# Caches
+.eslintcache
+.cache/
+node_modules/.tmp/
