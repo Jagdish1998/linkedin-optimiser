@@ -1,279 +1,423 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from 'react';
+import { Code, FileUp, LogIn, ShieldCheck, Sparkles } from 'lucide-react';
+import { analyze, createEmptyProfile } from './core/analyze';
+import type { AudienceMode, ProfileInput, SectionId } from './core/types';
+import { Button, ButtonLink } from './components/ui/Button';
+import { Card, CardBody } from './components/ui/Card';
+import { ThemeToggle } from './components/ui/ThemeToggle';
+import { ToastProvider } from './components/ui/Toast';
+import { useToast } from './components/ui/toastContext';
+import { ProfileForm } from './features/analyzer/ProfileForm';
+import { ReportPanel } from './features/analyzer/ReportPanel';
+import { ImportDialog } from './features/import/ImportDialog';
+import { fetchBackendConfig, type BackendConfig } from './lib/api';
+import { readAuthReturn, type AuthReturn } from './lib/authReturn';
+import { APP_NAME, DISCLAIMER, REPO_URL } from './lib/constants';
+import { sanitiseMode, sanitiseProfile, withUniqueIds } from './lib/profileCodec';
+import { decodeShareLink } from './lib/shareLink';
+import { STORAGE_KEYS, clearAll, readJson, writeJson } from './lib/storage';
+import { useDebouncedEffect, useDebouncedValue } from './hooks/useDebouncedValue';
 
-type SuggestionMode = "generic" | "open" | "hiring";
+/**
+ * The application shell.
+ *
+ * All the domain logic lives in `src/core/`, all the rendering in
+ * `src/features/`. What is left here is the wiring the rest deliberately does not
+ * do: where state comes from on first paint, when it gets written back, and how
+ * the two panels talk to each other.
+ */
 
-type Suggestion = {
-  title: string;
-  text: string;
-};
+/** Anything at all typed in? Drives whether we show the hero or the score. */
+function hasContent(profile: ProfileInput): boolean {
+  return (
+    profile.headline.trim() !== '' ||
+    profile.about.trim() !== '' ||
+    profile.skills.length > 0 ||
+    profile.experience.some((entry) => entry.title || entry.organisation || entry.description)
+  );
+}
 
-type LinkedInProfile = {
-  firstName: string;
-  lastName: string;
-  picture?: string;
-} | null;
+/**
+ * Resolves the profile to start from, in priority order:
+ * share link → localStorage → empty.
+ *
+ * A share link wins because following one is an explicit request to see *that*
+ * profile; falling back to the visitor's own saved draft would be baffling.
+ */
+function initialState(): {
+  profile: ProfileInput;
+  mode: AudienceMode;
+  fromLink: boolean;
+  auth: AuthReturn | null;
+} {
+  // The optional sign-in comes back through the same fragment, so it is read
+  // here too — one place that decides what the URL means.
+  const auth = readAuthReturn(window.location.hash);
+  const shared = decodeShareLink(window.location.hash);
+  if (shared) return { profile: shared.profile, mode: shared.mode, fromLink: true, auth };
 
-const modeMeta: Record<SuggestionMode, { title: string; description: string; accent: string }> = {
-  generic: {
-    title: "Generic suggestion",
-    description: "Balanced profile feedback for any LinkedIn user.",
-    accent: "#2563eb",
-  },
-  open: {
-    title: "Job seeker / Open to work",
-    description: "Advice for candidates who want to attract recruiters and employers.",
-    accent: "#ea580c",
-  },
-  hiring: {
-    title: "Recruiter / Hiring",
-    description: "Recommendations for hiring managers and recruiters building their employer brand.",
-    accent: "#7c3aed",
-  },
-};
-
-const urlIsValid = (value: string) => {
-  try {
-    const url = new URL(value.trim());
-    return ["www.linkedin.com", "linkedin.com"].includes(url.hostname) && url.pathname.length > 1;
-  } catch {
-    return false;
-  }
-};
-
-const extractLinkedInHandle = (value: string) => {
-  return value
-    .replace(/https?:\/\//, "")
-    .replace(/www\./, "")
-    .replace(/linkedin\.com\//, "")
-    .replace(/\?.*$/, "")
-    .replace(/\/.*$/, "")
-    .trim();
-};
-
-const buildSuggestions = (mode: SuggestionMode, focus: string) => {
-  const focusText = focus ? ` Focus on ${focus}.` : "";
-
-  if (mode === "open") {
-    return [
-      {
-        title: "Headline",
-        text: `Use a clear headline like: "Open to work | Experienced professional${focus ? ` in ${focus}` : ""}" to show availability.${focusText}`,
-      },
-      {
-        title: "About section",
-        text: "Write a short About section that states what you do, the impact you deliver, and that you are open to new opportunities.",
-      },
-      {
-        title: "Profile action",
-        text: "Enable Open to Work and add relevant skills. Share a post saying you are available for roles in your field.",
-      },
-    ];
-  }
-
-  if (mode === "hiring") {
-    return [
-      {
-        title: "Headline",
-        text: "Use a headline like: \"Hiring now | Recruiting top talent | Talent leader\" so candidates know you are actively hiring.",
-      },
-      {
-        title: "About section",
-        text: "Describe the roles you are hiring for and the type of candidates you want. Keep it easy for talent to understand your focus.",
-      },
-      {
-        title: "Profile action",
-        text: "Add a hiring banner, list open roles in a post, and make your contact details easy to find.",
-      },
-    ];
-  }
-
-  return [
-    {
-      title: "Headline",
-      text: `Write a headline that explains who you are and what you do${focus ? `, with a focus on ${focus}` : ""}. Keep it concise and strong.`,
-    },
-    {
-      title: "About section",
-      text: "Begin with what you do, describe one recent result, and finish with what you are looking to achieve next.",
-    },
-    {
-      title: "Profile action",
-      text: "Add relevant skills, pin your top strengths, and use Featured to show your best work.",
-    },
-  ];
-};
-
-function App() {
-  const [linkedinUrl, setLinkedinUrl] = useState("");
-  const [mode, setMode] = useState<SuggestionMode>("generic");
-  const [careerFocus, setCareerFocus] = useState("");
-  const [copied, setCopied] = useState<string | null>(null);
-  const [linkedInProfile, setLinkedInProfile] = useState<LinkedInProfile>(null);
-
-  const validLink = urlIsValid(linkedinUrl);
-  const handle = extractLinkedInHandle(linkedinUrl) || "linkedin-profile";
-  const suggestions = validLink ? buildSuggestions(mode, careerFocus) : [];
-  const modeInfo = modeMeta[mode];
-  const backendUrl = import.meta.env.VITE_API_URL || "http://localhost:4000";
-  const avatarUrl = linkedInProfile?.picture
-    ? linkedInProfile.picture
-    : `https://api.dicebear.com/6.x/initials/svg?seed=${encodeURIComponent(handle)}&backgroundColor=blue`;
-
-  const decodeBase64 = (input: string) => {
-    try {
-      const binary = atob(input);
-      const percentEncoded = Array.from(binary)
-        .map((char) => `%${char.charCodeAt(0).toString(16).padStart(2, "0")}`)
-        .join("");
-      return decodeURIComponent(percentEncoded);
-    } catch {
-      return atob(input);
-    }
+  return {
+    // Both values are run through the sanitisers: what comes out of storage was
+    // written by an older version of this app and cannot be trusted to match the
+    // current schema.
+    profile: withUniqueIds(sanitiseProfile(readJson<unknown>(STORAGE_KEYS.profile, null))),
+    mode: sanitiseMode(readJson<unknown>(STORAGE_KEYS.mode, null)),
+    fromLink: false,
+    auth,
   };
+}
 
+export default function App() {
+  return (
+    <ToastProvider>
+      <AppShell />
+    </ToastProvider>
+  );
+}
+
+function AppShell() {
+  const toast = useToast();
+  // A lazy `useState` initialiser rather than a ref: this has to run exactly
+  // once, and it has to be readable during the first render.
+  const [boot] = useState(initialState);
+
+  const [profile, setProfile] = useState<ProfileInput>(boot.profile);
+  const [mode, setMode] = useState<AudienceMode>(boot.mode);
+  const [importOpen, setImportOpen] = useState(false);
+  const [backend, setBackend] = useState<BackendConfig>({ oauthEnabled: false, authUrl: null });
+  const [signedInAs] = useState<string | null>(
+    boot.auth?.kind === 'identity' ? boot.auth.name : null
+  );
+
+  /* ------------------------------------------------------- fragment intake --- */
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const encoded = params.get("linkedinProfile");
-    if (!encoded) return;
+    if (!boot.fromLink && !boot.auth) return;
+    // Drop the payload from the address bar once it is loaded. Otherwise a
+    // refresh silently reverts every edit the visitor has just made, and the
+    // whole profile stays visible in the URL bar over their shoulder.
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
 
-    try {
-      const decoded = JSON.parse(decodeBase64(encoded));
-      setLinkedInProfile(decoded);
-      params.delete("linkedinProfile");
-      const url = `${window.location.pathname}${params.toString() ? `?${params.toString()}` : ""}`;
-      window.history.replaceState({}, "", url);
-    } catch (error) {
-      console.error("Failed to parse LinkedIn profile data", error);
+    if (boot.fromLink) {
+      toast.success(
+        'Loaded a shared profile. Editing it here changes nothing for whoever sent it.'
+      );
     }
+    if (boot.auth?.kind === 'error') toast.error(boot.auth.message);
+    if (boot.auth?.kind === 'identity') {
+      // Said plainly, because people reasonably expect signing in to fill the
+      // form. LinkedIn's OIDC scopes simply do not include profile text.
+      toast.success(
+        'Signed in. LinkedIn only shares your name and email — your headline and About still need pasting in.'
+      );
+    }
+  }, [boot.fromLink, boot.auth, toast]);
+
+  /* ------------------------------------------------------------ autosave --- */
+  // Debounced so a fast typist triggers one write per pause, not one per key.
+  useDebouncedEffect(profile, (value) => writeJson(STORAGE_KEYS.profile, value));
+  useEffect(() => writeJson(STORAGE_KEYS.mode, mode), [mode]);
+
+  /* ------------------------------------------------------ optional OAuth --- */
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetchBackendConfig(controller.signal).then(setBackend);
+    return () => controller.abort();
   }, []);
 
-  const handleCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(text);
-      setTimeout(() => setCopied(null), 1500);
-    } catch {
-      alert("Copy failed. Please paste manually.");
-    }
+  /* ------------------------------------------------------------ analysis --- */
+  // Held one beat behind the keystrokes so the score is not jittering mid-word.
+  // `analyze` itself is fast; this is about readability, not performance.
+  const settled = useDebouncedValue(profile, 300);
+  const report = useMemo(
+    () => analyze(settled, mode, { now: new Date().toISOString() }),
+    [settled, mode]
+  );
+
+  const started = hasContent(profile);
+
+  const jumpToSection = (section: SectionId) => {
+    const target = document.getElementById(`section-${section}`);
+    if (!target) return;
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Move focus as well as the viewport, or a keyboard user's next Tab lands
+    // back where they were rather than in the section they just asked for.
+    const field = target.querySelector<HTMLElement>('input, textarea, select');
+    field?.focus({ preventScroll: true });
   };
 
-  const connectWithLinkedIn = () => {
-    window.location.href = `${backendUrl}/api/auth/linkedin`;
+  const clearData = () => {
+    clearAll();
+    setProfile(createEmptyProfile());
+    toast.success('Cleared. Nothing of yours is left in this browser.');
   };
 
   return (
-    <div className="app-shell simple-app">
-      <header className="hero-card">
-        <div>
-          <span className="eyebrow">LinkedIn Optimiser</span>
-          <h1>Simple LinkedIn suggestions in one step</h1>
-          <p>Connect with LinkedIn or enter a profile link, choose one option, and get friendly, copy-ready advice.</p>
-        </div>
-      </header>
+    <div className="min-h-dvh bg-page text-strong">
+      <a
+        href="#analyser"
+        className="sr-only-live focus-visible:not-sr-only focus-visible:absolute focus-visible:top-4 focus-visible:left-4 focus-visible:z-50 focus-visible:rounded-field focus-visible:bg-card focus-visible:px-4 focus-visible:py-2"
+      >
+        Skip to the analyser
+      </a>
+
+      <SiteHeader signedInAs={signedInAs} />
 
       <main>
-        <section className="card input-card">
-          <label>
-            LinkedIn profile link
-            <input
-              type="url"
-              placeholder="https://www.linkedin.com/in/john-doe"
-              value={linkedinUrl}
-              onChange={(event) => setLinkedinUrl(event.target.value)}
+        {started ? null : <Hero onImport={() => setImportOpen(true)} backend={backend} />}
+
+        <div
+          id="analyser"
+          className="mx-auto grid max-w-6xl gap-6 px-4 pt-8 pb-16 lg:grid-cols-[minmax(0,1fr)_23rem] lg:items-start lg:gap-8"
+        >
+          <div className="min-w-0 space-y-5">
+            {started ? (
+              <div className="no-print flex flex-wrap items-center gap-2">
+                <Button variant="secondary" icon={<FileUp />} onClick={() => setImportOpen(true)}>
+                  Import LinkedIn PDF
+                </Button>
+              </div>
+            ) : null}
+
+            <ProfileForm
+              profile={profile}
+              mode={mode}
+              report={report}
+              onChange={setProfile}
+              onModeChange={setMode}
             />
-          </label>
-
-          <div className="mode-buttons">
-            {Object.entries(modeMeta).map(([key, info]) => (
-              <button
-                key={key}
-                type="button"
-                className={mode === key ? "mode-button active" : "mode-button"}
-                onClick={() => setMode(key as SuggestionMode)}
-              >
-                <strong>{info.title}</strong>
-                <span>{info.description}</span>
-              </button>
-            ))}
           </div>
 
-          <label>
-            Optional focus
-            <input
-              type="text"
-              placeholder="Leadership, hiring, product, growth"
-              value={careerFocus}
-              onChange={(event) => setCareerFocus(event.target.value)}
-            />
-          </label>
-
-          <button className="connect-button" type="button" onClick={connectWithLinkedIn}>
-            Connect with LinkedIn
-          </button>
-
-          <div className="help-row">
-            <p>
-              {validLink
-                ? `Selected mode: ${modeInfo.title}.` + (careerFocus ? ` Focus: ${careerFocus}.` : "")
-                : "Enter a valid LinkedIn profile URL to enable suggestions."}
-            </p>
+          {/* The score column is sticky on desktop so the number stays visible
+              while you edit the thing it is scoring — that feedback loop is the
+              entire point of the tool. On mobile it simply sits underneath. */}
+          <div className="min-w-0 lg:sticky lg:top-20">
+            {started ? (
+              <ReportPanel
+                report={report}
+                profile={profile}
+                onJumpToSection={jumpToSection}
+                onClearData={clearData}
+              />
+            ) : (
+              <EmptyScorePanel />
+            )}
           </div>
-        </section>
+        </div>
 
-        <section className="card output-card">
-          <div className="output-top">
-            <div>
-              <h2>{modeInfo.title}</h2>
-              <p>{modeInfo.description}</p>
-            </div>
-            <div className="profile-preview">
-              <img src={avatarUrl} alt="Profile preview" />
-              <p>
-                {linkedInProfile
-                  ? `${linkedInProfile.firstName} ${linkedInProfile.lastName}`
-                  : validLink
-                  ? handle
-                  : "LinkedIn profile"}
-              </p>
-              {linkedInProfile ? (
-                <small className="photo-note">LinkedIn photo loaded via OAuth.</small>
-              ) : (
-                validLink && (
-                  <small className="photo-note">
-                    Connect with LinkedIn to load your real profile image.
-                  </small>
-                )
-              )}
-            </div>
-          </div>
-
-          {validLink ? (
-            <div className="suggestions-grid">
-              {suggestions.map((item) => (
-                <article key={item.title} className="suggestion-card">
-                  <div className="suggestion-title">
-                    <h3>{item.title}</h3>
-                    <button className="copy" type="button" onClick={() => handleCopy(item.text)}>
-                      {copied === item.text ? "Copied" : "Copy"}
-                    </button>
-                  </div>
-                  <p>{item.text}</p>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <p>Use a valid LinkedIn URL and select the right suggestion type to get quick profile advice.</p>
-            </div>
-          )}
-        </section>
+        <HowItWorks />
       </main>
 
-      <footer>
-        <p>Fast, friendly, and easy LinkedIn guidance for generic, open-to-work, and recruiting profiles.</p>
-      </footer>
+      <SiteFooter />
+
+      <ImportDialog
+        open={importOpen}
+        onClose={() => setImportOpen(false)}
+        onApply={(fields) => {
+          setProfile((current) => ({ ...current, ...fields }));
+          toast.success('Imported. Check each field before you trust the score.');
+        }}
+      />
     </div>
   );
 }
 
-export default App;
+/* -------------------------------------------------------------------------- */
+/* Chrome                                                                     */
+/* -------------------------------------------------------------------------- */
+
+function SiteHeader({ signedInAs }: { signedInAs: string | null }) {
+  return (
+    <header className="no-print sticky top-0 z-30 border-b border-line bg-page/85 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
+        <a href="#analyser" className="flex items-center gap-2 no-underline">
+          <span
+            aria-hidden="true"
+            className="grid size-8 place-items-center rounded-field bg-brand-600 text-white dark:bg-brand-500 dark:text-brand-950"
+          >
+            <Sparkles className="size-4" />
+          </span>
+          <span className="font-semibold tracking-tight text-strong">{APP_NAME}</span>
+        </a>
+
+        <nav className="flex items-center gap-2" aria-label="Site">
+          {signedInAs ? (
+            <span className="hidden rounded-pill bg-sunken px-2.5 py-1 text-xs text-muted md:inline">
+              Signed in as {signedInAs}
+            </span>
+          ) : null}
+          <a
+            href="#how-it-works"
+            className="hidden rounded-field px-2.5 py-1.5 text-sm text-muted no-underline hover:bg-sunken hover:text-strong sm:inline-block"
+          >
+            How it works
+          </a>
+          <ThemeToggle />
+          <ButtonLink
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+            size="sm"
+            icon={<Code />}
+          >
+            <span className="hidden sm:inline">GitHub</span>
+            <span className="sm:sr-only-live">Source on GitHub</span>
+          </ButtonLink>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+function Hero({ onImport, backend }: { onImport: () => void; backend: BackendConfig }) {
+  return (
+    <section className="mx-auto max-w-6xl px-4 pt-10 sm:pt-16">
+      <div className="max-w-2xl">
+        <p className="inline-flex items-center gap-1.5 rounded-pill bg-sunken px-3 py-1 text-xs font-medium text-muted">
+          <ShieldCheck aria-hidden="true" className="size-3.5" />
+          Free, open source, no account
+        </p>
+
+        <h1 className="mt-4 text-display font-semibold tracking-tight text-strong">
+          Find out what your LinkedIn profile is actually saying.
+        </h1>
+
+        <p className="mt-4 text-lg leading-relaxed text-muted">
+          Paste your headline, About, and experience below. You will get a score, the specific
+          reasons behind it, and rewrites you can copy — checked against the same things a recruiter
+          skims for in six seconds.
+        </p>
+
+        {/* This is load-bearing, not marketing. The reason someone will paste
+            their unpublished CV into a stranger's website is that they can see
+            it never leaves the tab — so it is stated before the first field. */}
+        <p className="mt-5 flex items-start gap-2 rounded-field border border-success-200 bg-success-50 p-3.5 text-sm text-success-700 dark:border-success-700 dark:bg-success-950 dark:text-success-100">
+          <ShieldCheck aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span>
+            <strong className="font-semibold">Everything runs in your browser.</strong> Nothing is
+            uploaded, there is no server, and no account is needed. Your draft is saved only to this
+            browser, and “Clear my data” removes it for good.
+          </span>
+        </p>
+
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <Button
+            size="lg"
+            icon={<Sparkles />}
+            onClick={() =>
+              document
+                .getElementById('section-headline')
+                ?.querySelector<HTMLElement>('input, textarea')
+                ?.focus()
+            }
+          >
+            Start with my headline
+          </Button>
+          <Button size="lg" variant="secondary" icon={<FileUp />} onClick={onImport}>
+            Import LinkedIn PDF
+          </Button>
+          {/* Rendered only when a backend answered and reported working OAuth.
+              Sign-in is cosmetic by necessity: LinkedIn's OIDC scopes return
+              name, picture, and email — never the headline or About — so it is
+              labelled honestly rather than implied to auto-fill the form. */}
+          {backend.oauthEnabled && backend.authUrl ? (
+            <ButtonLink size="lg" href={backend.authUrl} icon={<LogIn />}>
+              Sign in with LinkedIn
+            </ButtonLink>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function EmptyScorePanel() {
+  return (
+    <Card>
+      <CardBody className="space-y-3 text-center">
+        <span
+          aria-hidden="true"
+          className="mx-auto grid size-12 place-items-center rounded-pill bg-sunken text-subtle"
+        >
+          <Sparkles className="size-5" />
+        </span>
+        <h2 className="text-base font-semibold text-strong">Your score appears here</h2>
+        <p className="text-sm text-muted">
+          Fill in one field and it starts scoring straight away — no “analyse” button to press. We
+          show a score only once there is something real to judge, because 0 out of 100 for an empty
+          form tells you nothing.
+        </p>
+      </CardBody>
+    </Card>
+  );
+}
+
+const STEPS = [
+  {
+    title: 'Paste, or import your PDF',
+    body: 'Copy each section straight off your profile. Or use LinkedIn’s own More → Save to PDF export and we read it here in the browser.',
+  },
+  {
+    title: 'Pick who it is for',
+    body: 'A student and a hiring manager are judged on different things, so the audience you choose reweights the whole rubric instead of just changing the wording.',
+  },
+  {
+    title: 'Fix what actually matters',
+    body: 'Every finding says why it costs you something, not just what to change. The top three are ranked by how much they move your score.',
+  },
+  {
+    title: 'Copy the rewrites',
+    body: 'Scaffolds, not fabrications. Any number we do not know is left as a highlighted [placeholder] for you to fill in — we will never invent a metric for you.',
+  },
+];
+
+function HowItWorks() {
+  return (
+    <section
+      id="how-it-works"
+      aria-labelledby="how-it-works-title"
+      className="border-t border-line bg-sunken"
+    >
+      <div className="mx-auto max-w-6xl px-4 py-14">
+        <h2 id="how-it-works-title" className="text-2xl font-semibold tracking-tight text-strong">
+          How it works
+        </h2>
+        <p className="mt-2 max-w-2xl text-muted">
+          No black box and no AI guessing at your career. It is a set of readable rules — you can
+          open any one of them on GitHub and see exactly what it checks and why.
+        </p>
+
+        <ol className="mt-8 grid gap-4 sm:grid-cols-2">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="rounded-card border border-line bg-card p-5">
+              <span
+                aria-hidden="true"
+                className="grid size-7 place-items-center rounded-pill bg-brand-600 text-xs font-semibold text-white dark:bg-brand-500 dark:text-brand-950"
+              >
+                {index + 1}
+              </span>
+              <h3 className="mt-3 font-semibold text-strong">{step.title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted">{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="no-print border-t border-line">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between">
+        <p>
+          {APP_NAME} — MIT licensed.{' '}
+          <a href={REPO_URL} target="_blank" rel="noreferrer noopener" className="underline">
+            Contributions welcome
+          </a>
+          .
+        </p>
+        <p className="text-xs text-subtle">{DISCLAIMER}</p>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,151 @@
+/**
+ * Global element styles.
+ *
+ * Kept deliberately thin: component-level styling belongs in the components as
+ * Tailwind utilities. What lives here is limited to things that genuinely need
+ * to be global — the page background, focus visibility, and scrollbars.
+ */
+
+@import './tokens.css';
+
+@layer base {
+  html {
+    /* Anchor links land below the sticky header rather than under it. */
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--ui-page);
+    color: var(--ui-strong);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* A single, consistent focus ring everywhere. `:focus-visible` rather than
+     `:focus` so mouse users do not see it but keyboard users always do. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  /* Only remove the default ring where we have provided our own. */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-200);
+    color: var(--color-ink-900);
+  }
+
+  .dark ::selection {
+    background-color: var(--color-brand-800);
+    color: var(--color-ink-50);
+  }
+
+  /* Inputs inherit the app font instead of the browser's default. */
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  textarea {
+    resize: vertical;
+  }
+
+  /* Hide the number-input spinners, which look out of place on the
+     recommendation count field and encourage mis-clicks. */
+  input[type='number'] {
+    appearance: textfield;
+  }
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  /* Thin, theme-aware scrollbars. Firefox first, then WebKit. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-ink-300) transparent;
+  }
+  .dark * {
+    scrollbar-color: var(--color-ink-700) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-ink-300);
+    border: 3px solid transparent;
+    border-radius: var(--radius-pill);
+    background-clip: content-box;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background-color: var(--color-ink-700);
+  }
+}
+
+/* Custom utilities.
+ *
+ * Declared with `@utility` rather than as plain classes in `@layer utilities`,
+ * because only `@utility` tells Tailwind the class exists. Without it a variant
+ * like `sm:sr-only-live` is silently never generated — the markup asks for it,
+ * no rule is emitted, and the label it was supposed to hide stays on screen. */
+
+/* Visually hidden but available to screen readers. Used for the live region
+   that announces score changes and for icon-only button labels. */
+@utility sr-only-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Reusable surface treatments, so every card in the app matches. */
+@utility surface-card {
+  background-color: var(--ui-card);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+@utility surface-sunken {
+  background-color: var(--ui-sunken);
+  border: 1px solid var(--ui-line);
+  border-radius: var(--radius-field);
+}
+
+/* Print the report cleanly — people do share these with mentors and
+   careers advisers. Chrome/Edge honour `print-color-adjust`. */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .surface-card {
+    box-shadow: none;
+    border-color: #ccc;
+    break-inside: avoid;
+  }
+}

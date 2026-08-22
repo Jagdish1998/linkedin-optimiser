@@ -1,0 +1,205 @@
+/**
+ * Design tokens.
+ *
+ * Everything visual is defined here and nowhere else. Tailwind v4 reads the
+ * `@theme` block below and generates matching utilities, so `--color-brand-600`
+ * becomes `bg-brand-600`, `text-brand-600`, `border-brand-600`, and so on.
+ *
+ * Two rules for contributors:
+ *  1. Never hard-code a hex value in a component. Add a token here instead.
+ *  2. Every colour pair used for text on a background must clear WCAG AA
+ *     (4.5:1 for body text, 3:1 for large text) in *both* light and dark mode.
+ *
+ * The palette is deliberately indigo/teal rather than LinkedIn's own blue: this
+ * is an independent project and should not imply endorsement.
+ */
+
+@import 'tailwindcss';
+
+/* Dark mode is class-driven (`<html class="dark">`) rather than purely
+   media-driven, so the user can override their OS preference. `useTheme`
+   seeds the class from `prefers-color-scheme` on first visit. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* ---------------------------------------------------------------- brand */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-400: #818cf8;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #312e81;
+  --color-brand-950: #1e1b4b;
+
+  /* Secondary accent, used for the score ring gradient and highlights. */
+  --color-accent-300: #5eead4;
+  --color-accent-400: #2dd4bf;
+  --color-accent-500: #14b8a6;
+  --color-accent-600: #0d9488;
+  --color-accent-700: #0f766e;
+
+  /* -------------------------------------------------------- severity scale */
+  /* Used for finding badges and score bands. Chosen so the three are
+     distinguishable without relying on hue alone — each is paired with a
+     distinct icon in the UI, for colour-blind readers. */
+  --color-critical-50: #fef2f2;
+  --color-critical-100: #fee2e2;
+  --color-critical-200: #fecaca;
+  --color-critical-400: #f87171;
+  --color-critical-500: #ef4444;
+  --color-critical-600: #dc2626;
+  --color-critical-700: #b91c1c;
+  --color-critical-950: #450a0a;
+
+  --color-important-50: #fffbeb;
+  --color-important-100: #fef3c7;
+  --color-important-200: #fde68a;
+  --color-important-400: #fbbf24;
+  --color-important-500: #f59e0b;
+  --color-important-600: #d97706;
+  --color-important-700: #b45309;
+  --color-important-950: #451a03;
+
+  --color-polish-50: #eff6ff;
+  --color-polish-100: #dbeafe;
+  --color-polish-200: #bfdbfe;
+  --color-polish-400: #60a5fa;
+  --color-polish-500: #3b82f6;
+  --color-polish-600: #2563eb;
+  --color-polish-700: #1d4ed8;
+  --color-polish-950: #172554;
+
+  --color-success-50: #f0fdf4;
+  --color-success-100: #dcfce7;
+  --color-success-200: #bbf7d0;
+  --color-success-400: #4ade80;
+  --color-success-500: #22c55e;
+  --color-success-600: #16a34a;
+  --color-success-700: #15803d;
+  --color-success-950: #052e16;
+
+  /* --------------------------------------------------------------- neutral */
+  /* Slightly cool greys, to sit with the indigo brand without clashing. */
+  --color-ink-50: #f8fafc;
+  --color-ink-100: #f1f5f9;
+  --color-ink-200: #e2e8f0;
+  --color-ink-300: #cbd5e1;
+  --color-ink-400: #94a3b8;
+  --color-ink-500: #64748b;
+  --color-ink-600: #475569;
+  --color-ink-700: #334155;
+  --color-ink-800: #1e293b;
+  --color-ink-900: #0f172a;
+  --color-ink-950: #020617;
+
+  /* ------------------------------------------------------------ typography */
+  --font-sans:
+    'Inter var', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
+
+  /* A tighter display scale for headings, so hero text does not look loose. */
+  --text-display: 3.25rem;
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.03em;
+
+  /* --------------------------------------------------------------- shape */
+  --radius-card: 1.25rem;
+  --radius-field: 0.75rem;
+  --radius-pill: 999px;
+
+  /* Soft, wide shadows read as "elevated surface" without looking heavy.
+     Dark mode overrides these below — the same shadow is invisible on dark. */
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -8px rgb(15 23 42 / 0.1);
+  --shadow-lifted: 0 2px 4px rgb(15 23 42 / 0.05), 0 16px 40px -12px rgb(15 23 42 / 0.18);
+  --shadow-ring: 0 0 0 4px rgb(99 102 241 / 0.16);
+
+  /* --------------------------------------------------------------- motion */
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-score-in: score-in 0.9s var(--ease-out-quint) both;
+  --animate-rise: rise 0.45s var(--ease-out-quint) both;
+}
+
+/* Surface roles as semantic variables, so components say what a colour *means*
+   rather than which grey it is. These flip in dark mode; the tokens above do
+   not. */
+@layer base {
+  :root {
+    --ui-page: var(--color-ink-50);
+    --ui-card: #ffffff;
+    --ui-sunken: var(--color-ink-100);
+    --ui-line: var(--color-ink-200);
+    --ui-strong: var(--color-ink-900);
+    --ui-muted: var(--color-ink-600);
+    --ui-subtle: var(--color-ink-500);
+    color-scheme: light;
+  }
+
+  .dark {
+    --ui-page: var(--color-ink-950);
+    --ui-card: var(--color-ink-900);
+    --ui-sunken: var(--color-ink-800);
+    --ui-line: var(--color-ink-800);
+    --ui-strong: var(--color-ink-50);
+    --ui-muted: var(--color-ink-300);
+    --ui-subtle: var(--color-ink-400);
+    color-scheme: dark;
+
+    /* Shadows are near-invisible on dark surfaces, so lean on a subtle light
+       ring for elevation instead. */
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+    --shadow-lifted: 0 2px 4px rgb(0 0 0 / 0.5), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+  }
+}
+
+/**
+ * The semantic roles above, promoted to real Tailwind colour utilities.
+ *
+ * `@theme inline` is the load-bearing part: it makes the generated utility emit
+ * `var(--ui-card)` rather than the value resolved at build time, so `bg-card`
+ * follows the `.dark` class at runtime. A plain `@theme` block would freeze the
+ * light value and dark mode would silently do nothing.
+ *
+ * Components should use these — `bg-card`, `text-muted`, `border-line` — in
+ * preference to raw greys, so a palette change lands in one place.
+ */
+@theme inline {
+  --color-page: var(--ui-page);
+  --color-card: var(--ui-card);
+  --color-sunken: var(--ui-sunken);
+  --color-line: var(--ui-line);
+  --color-strong: var(--ui-strong);
+  --color-muted: var(--ui-muted);
+  --color-subtle: var(--ui-subtle);
+}
+
+@keyframes score-in {
+  from {
+    stroke-dashoffset: var(--score-circumference, 100);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* Users who ask for less motion get none of the decorative kind. */
+@media (prefers-reduced-motion: reduce) {
+  @layer base {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
