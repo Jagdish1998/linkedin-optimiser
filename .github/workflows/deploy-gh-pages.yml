@@ -34,7 +34,14 @@ jobs:
 
       - run: npm ci
 
+      # `enablement: true` turns Pages on for the repo if it is off, instead of
+      # failing. Without it the very first push to a fresh fork dies here with
+      # "Get Pages site failed ... Not Found", which reads like a broken workflow
+      # rather than a setting nobody had switched on yet. The job already holds
+      # `pages: write`, so this asks for no new permission.
       - uses: actions/configure-pages@v6
+        with:
+          enablement: true
 
       # This is the line the old workflow was missing, and it broke every
       # repo-page deploy: without it Vite builds with `base: "/"`, so the app
