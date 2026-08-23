@@ -112,6 +112,13 @@ const PAIRS = [
   ['brand-400', 'sunken', 'body', 'section score 60-74 hovered, dark'],
   ['important-400', 'sunken', 'body', 'section score 45-59 hovered, dark'],
   ['critical-400', 'sunken', 'body', 'section score <45 hovered, dark'],
+  // The header's `ScoreChip` puts the same bands at 14px bold on a card in dark
+  // mode, which the 6xl rows above only cover at the 3:1 'large' threshold.
+  ['success-400', 'card', 'body', 'header score chip 90+, dark'],
+  ['accent-400', 'card', 'body', 'header score chip 75-89, dark'],
+  ['brand-400', 'card', 'body', 'header score chip 60-74, dark'],
+  ['important-400', 'card', 'body', 'header score chip 45-59, dark'],
+  ['critical-400', 'card', 'body', 'header score chip <45, dark'],
 
   // --- badges: text on its own tinted fill ---
   ['critical-700', 'critical-50', 'body', 'critical badge, light'],
@@ -128,6 +135,37 @@ const PAIRS = [
   // --- the privacy banner, the most important paragraph on the page ---
   ['success-700', 'success-50', 'body', 'privacy banner, light'],
   ['success-100', 'success-950', 'body', 'privacy banner, dark'],
+
+  /* --- the section navigation's active pill: `sectionHue()` in lib/tone.ts.
+     Each of the five sections tints the current pill in its own hue, so the
+     label is that hue's 700 on its 50 in light mode and its 100 on its 950 in
+     dark. Three of the five pairs are already above as badge colours; the two
+     new families are listed here. --- */
+  ['hype-700', 'hype-50', 'body', 'About pill label, light'],
+  ['hype-100', 'hype-950', 'body', 'About pill label, dark'],
+  ['accent-700', 'accent-50', 'body', 'Experience pill label, light'],
+  ['accent-100', 'accent-950', 'body', 'Experience pill label, dark'],
+
+  /* --- and the score sitting *inside* that tinted pill, which is a
+     `scoreTone()` colour on a `sectionHue()` fill — so any band can land on any
+     tint, 25 combinations per mode. Bounded rather than enumerated: `brand-50`
+     is the darkest of the five light tints and `brand-950` the lightest of the
+     five dark ones, so every band clearing these clears all twenty-five.
+
+     Worth knowing why this is not simply assumed safe: all five light tints are
+     *lighter* than `--ui-sunken`, which the band colours are already audited
+     against above, so light mode was never in question. Dark mode is the real
+     check — `brand-950` is marginally lighter than `ink-800`. --- */
+  ['success-700', 'brand-50', 'body', 'pill score 90+ on the darkest tint, light'],
+  ['accent-600', 'brand-50', 'body', 'pill score 75-89 on the darkest tint, light'],
+  ['brand-600', 'brand-50', 'body', 'pill score 60-74 on the darkest tint, light'],
+  ['important-700', 'brand-50', 'body', 'pill score 45-59 on the darkest tint, light'],
+  ['critical-700', 'brand-50', 'body', 'pill score <45 on the darkest tint, light'],
+  ['success-400', 'brand-950', 'body', 'pill score 90+ on the lightest tint, dark'],
+  ['accent-400', 'brand-950', 'body', 'pill score 75-89 on the lightest tint, dark'],
+  ['brand-400', 'brand-950', 'body', 'pill score 60-74 on the lightest tint, dark'],
+  ['important-400', 'brand-950', 'body', 'pill score 45-59 on the lightest tint, dark'],
+  ['critical-400', 'brand-950', 'body', 'pill score <45 on the lightest tint, dark'],
 
   // --- inline warning text on its own chip fill, and the field counters ---
   ['important-700', 'important-100', 'body', 'placeholder chip in a rewrite, light'],

@@ -63,11 +63,18 @@
      on a white card and has to clear 4.5:1, which #0891b2 does not (3.7:1) and
      #0e7490 does (5.4:1). Changing either without re-running the contrast
      audit will quietly break rule 2. */
+  /* 50/100/950 exist for the same reason the other families have them: the
+     section navigation tints a pill in its section's own hue, and a tint needs
+     a near-white step in light mode and a near-black one in dark. Text on those
+     tints is `accent-700` and `accent-100` respectively, both audited. */
+  --color-accent-50: #ecfeff;
+  --color-accent-100: #cffafe;
   --color-accent-300: #67e8f9;
   --color-accent-400: #22d3ee;
   --color-accent-500: #06b6d4;
   --color-accent-600: #0e7490;
   --color-accent-700: #155e75;
+  --color-accent-950: #083344;
 
   /* Decorative only — never text, never a border on a light surface.
      Lime is ~1.7:1 on white, so it fails rule 2 outright; it exists for glows
@@ -143,13 +150,40 @@
   --color-ink-950: #08080f;
 
   /* ------------------------------------------------------------ typography */
-  --font-sans:
-    'Inter var', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', sans-serif;
+  /* Two faces, two jobs. Both are self-hosted — see `fonts.css` for why.
+
+     Before this, the stack below led with 'Inter var' and nothing in the project
+     ever loaded it, so every visitor got Segoe UI or whatever system-ui resolved
+     to and the headings were the body face at a larger size. The app had no
+     typographic identity at all; it just named one. */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, Consolas, monospace;
 
-  /* A tighter display scale for headings, so hero text does not look loose. */
-  --text-display: 3.25rem;
+  /* Display face: headings, the wordmark, and the score. Space Grotesk's
+     squared-off bowls and wide apertures read as technical rather than
+     corporate, which is the right register for a tool aimed at people who
+     build things. Deliberately *not* used for body copy — its personality is
+     an asset at 30px and a distraction at 14px. */
+  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* A tighter display scale for headings, so hero text does not look loose.
+     
+     Fluid rather than fixed. At a flat 3.25rem the hero h1 was 52px on a 390px
+     phone, which wrapped "Find out what your LinkedIn profile is actually
+     saying" to six lines and ~330px of height — enough, with the 64px header
+     above it, to push the browser-privacy guarantee below the fold on the exact
+     devices most students arrive on. The guarantee is the reason anyone pastes
+     an unpublished CV in here, so it has to be visible without scrolling.
+     
+     `5vw + 1rem` hits the 3.25rem ceiling at ~720px, so tablet and desktop are
+     unchanged; only phones scale down.
+     
+     The 2.125rem (34px) floor is a contrast constraint, not taste. `gradient-text`
+     in global.css is safe on this heading *only* because WCAG's large-text
+     exemption applies at 3:1 rather than 4.5:1 — the gradient's middle stop is
+     4.21:1 on `--ui-sunken`. "Large" means 18.66px bold, so this floor must never
+     drop near it. 34px bold keeps ~1.8x of headroom. */
+  --text-display: clamp(2.125rem, 5vw + 1rem, 3.25rem);
   --text-display--line-height: 1.05;
   --text-display--letter-spacing: -0.03em;
 

@@ -13,3 +13,7 @@ docs/screenshots/*.png
 
 # Logs
 *.log
+
+# Editor and tool state that happens to live in the working tree. Gitignored, so
+# formatting it would only ever fail the check on someone else's machine.
+.kilo/

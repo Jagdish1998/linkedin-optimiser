@@ -30,6 +30,9 @@ overview_architecture.puml
 !.vscode/settings.json
 .idea/
 *.swp
+# Kilo Code's workspace state. Per-machine tool config, same category as
+# `.vscode/settings.local` — nothing in it belongs to this project.
+.kilo/
 
 # Claude Code's per-machine settings. The shared `.claude/settings.json` is
 # committed; this one holds locally granted permissions and is not `*.local`.

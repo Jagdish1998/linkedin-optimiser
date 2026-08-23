@@ -106,7 +106,12 @@ export function Segmented<T extends string>({
       aria-label={label}
       className={cn(
         'grid items-stretch gap-1.5 rounded-card border border-line bg-sunken p-1.5',
-        'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+        // Two columns on a phone, not one. Stacked, this control measured 558px —
+        // over two thirds of a 812px screen for four radio buttons, and the reason
+        // no actual text field was visible without scrolling. Two columns halve
+        // that without hiding either the icons or the descriptions, both of which
+        // are how someone tells these four options apart.
+        'grid-cols-2 lg:grid-cols-4',
         className
       )}
     >

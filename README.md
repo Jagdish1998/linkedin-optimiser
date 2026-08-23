@@ -196,6 +196,10 @@ list.
   Anyone holding the link can still read it, and the UI says so.
 - The optional backend stores nothing. It sets one short-lived, signed,
   `httpOnly` state cookie for CSRF protection and reads it back once.
+- There are no third-party requests at all — no analytics, no CDN. The two
+  webfonts are served from this origin for that reason: a `fonts.googleapis.com`
+  stylesheet would hand Google the referring page and your IP on every load,
+  which is a leak in exactly the claim above.
 
 ## Contributing
 
@@ -214,3 +218,11 @@ software, and rewriting a `why` or a `fix` that reads as vague or condescending.
 
 [MIT](LICENSE). Not affiliated with, endorsed by, or connected to LinkedIn
 Corporation.
+
+The two webfonts in `src/assets/fonts/` are the exception: **Inter** (Copyright
+2016 The Inter Project Authors) and **Space Grotesk** (Copyright 2020 The Space
+Grotesk Project Authors), both under the [SIL Open Font
+License 1.1](src/assets/fonts/OFL.txt). They are self-hosted rather than loaded
+from a CDN so that no third party sees a request on every page load — see
+[Privacy](#privacy). The OFL covers the font files only, not anything you build
+with them.

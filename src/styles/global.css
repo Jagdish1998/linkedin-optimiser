@@ -6,12 +6,16 @@
  * to be global — the page background, focus visibility, and scrollbars.
  */
 
+@import './fonts.css';
 @import './tokens.css';
 
 @layer base {
   html {
-    /* Anchor links land below the sticky header rather than under it. */
-    scroll-padding-top: 5rem;
+    /* Anchor links land below the sticky header rather than under it. `7rem`
+       is the two bars — 64px of brand row plus 44px of section strip — with a
+       little air. Honoured by `scrollIntoView` as well as by `:target`, which is
+       what keeps the section jumps from tucking a heading under the chrome. */
+    scroll-padding-top: 7rem;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -21,8 +25,25 @@
     background-color: var(--ui-page);
     color: var(--ui-strong);
     font-family: var(--font-sans);
+    /* Inter ships an optical-size axis, so small text gets its own cut rather
+       than the display drawing scaled down. */
+    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  /* Headings take the display face.
+     Declared once here rather than as a utility repeated per component, so a
+     heading added later cannot forget it and the two faces stay a system
+     instead of a decision re-made in twenty files. Body copy deliberately
+     keeps `--font-sans`: Space Grotesk has personality at 30px and becomes a
+     distraction at 14px. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   /* A single, consistent focus ring everywhere. `:focus-visible` rather than
@@ -117,6 +138,23 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border-width: 0;
+}
+
+/* A scroll container with no visible scrollbar.
+ *
+ * Used once, on the section strip in the header. The `*` rule above gives every
+ * scroller a thin bar, which under a 44px navigation strip is a grey line
+ * competing with the pills for the same few pixels. The affordance is not lost —
+ * the last pill is visibly cut off at the edge, which is the same "there is more
+ * this way" cue a phone uses everywhere else — and the strip is not the only way
+ * to reach anything in it. Do not reach for this on a scroller whose content has
+ * no other visible boundary. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 /* Reusable surface treatments, so every card in the app matches. */

@@ -1,0 +1,42 @@
+/**
+ * Self-hosted webfonts.
+ *
+ * These are served from this origin on purpose, not linked from Google's CDN.
+ * The whole pitch of this app is that your profile never leaves your browser,
+ * and it says so in a banner above the first field. A stylesheet that reaches
+ * out to `fonts.googleapis.com` would hand a third party a request — with the
+ * referring page and the visitor's IP — on every single load. That is a small
+ * leak, but it is a leak in exactly the claim the product is built on, so the
+ * ~95 KB of woff2 is worth serving ourselves.
+ *
+ * The files live in `src/assets/` rather than `public/` so that Vite fingerprints
+ * them and rewrites these URLs against `base`. A `public/` font would have to be
+ * referenced as an absolute `/fonts/…`, which breaks the moment the app is served
+ * from a subpath — which it is, on GitHub Pages at `/linkedin-optimiser/`.
+ *
+ * Both faces are the variable `latin` subsets. No `unicode-range` is declared:
+ * these are the only faces in the document, so it is simpler to let the browser
+ * fall back per glyph for anything outside the subset (the → in "More → Save to
+ * PDF" is one) than to maintain a range list that has to stay in step with the
+ * copy.
+ */
+
+/* Display: headings, the score, the wordmark. Weight axis only. */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/space-grotesk-latin-var.woff2') format('woff2-variations');
+}
+
+/* Body: everything else. Carries an optical-size axis, which `global.css`
+   opts into with `font-optical-sizing: auto` so small text is not just the
+   display cut scaled down. */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('../assets/fonts/inter-latin-var.woff2') format('woff2-variations');
+}

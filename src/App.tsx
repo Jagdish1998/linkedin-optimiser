@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Code, FileUp, LogIn, ShieldCheck, Sparkles } from 'lucide-react';
 import { analyze, createEmptyProfile } from './core/analyze';
-import type { AudienceMode, ProfileInput, SectionId } from './core/types';
+import type { AudienceMode, ProfileInput, Report, SectionId } from './core/types';
 import { Button, ButtonLink } from './components/ui/Button';
 import { Card, CardBody } from './components/ui/Card';
 import { ThemeToggle } from './components/ui/ThemeToggle';
@@ -10,6 +10,8 @@ import { useToast } from './components/ui/toastContext';
 import { HeroPreview } from './features/analyzer/HeroPreview';
 import { ProfileForm } from './features/analyzer/ProfileForm';
 import { ReportPanel } from './features/analyzer/ReportPanel';
+import { ScoreChip } from './features/analyzer/ScoreChip';
+import { SectionNav } from './features/analyzer/SectionNav';
 import { ImportDialog } from './features/import/ImportDialog';
 import { fetchBackendConfig, type BackendConfig } from './lib/api';
 import { readAuthReturn, type AuthReturn } from './lib/authReturn';
@@ -161,7 +163,11 @@ function AppShell() {
         Skip to the analyser
       </a>
 
-      <SiteHeader signedInAs={signedInAs} />
+      <SiteHeader
+        signedInAs={signedInAs}
+        report={started ? report : null}
+        onJumpToSection={jumpToSection}
+      />
 
       <main>
         {started ? null : <Hero onImport={() => setImportOpen(true)} backend={backend} />}
@@ -190,8 +196,14 @@ function AppShell() {
 
           {/* The score column is sticky on desktop so the number stays visible
               while you edit the thing it is scoring — that feedback loop is the
-              entire point of the tool. On mobile it simply sits underneath. */}
-          <div className="min-w-0 lg:sticky lg:top-20">
+              entire point of the tool. On mobile it simply sits underneath, which
+              is what the header's score chip exists to compensate for.
+
+              `tabIndex={-1}` is not decoration: the chip is a link to `#report`,
+              and without a focusable target the browser scrolls here but leaves
+              focus behind in the header, so the next Tab goes to the section
+              strip rather than into the report. */}
+          <div id="report" tabIndex={-1} className="min-w-0 lg:sticky lg:top-28">
             {started ? (
               <ReportPanel
                 report={report}
@@ -226,7 +238,24 @@ function AppShell() {
 /* Chrome                                                                     */
 /* -------------------------------------------------------------------------- */
 
-function SiteHeader({ signedInAs }: { signedInAs: string | null }) {
+function SiteHeader({
+  signedInAs,
+  report,
+  onJumpToSection,
+}: {
+  signedInAs: string | null;
+  /**
+   * `null` until there is something to score.
+   *
+   * The score chip and the section strip both only make sense once the form has
+   * content: five pills reading zero, above a page that is still the pitch, is a
+   * progress bar for work nobody has started. So the header is one 64px bar on
+   * arrival and grows a second one the moment you type — which also means the
+   * hero gets the top of the screen to itself.
+   */
+  report: Report | null;
+  onJumpToSection: (section: SectionId) => void;
+}) {
   return (
     <header className="no-print sticky top-0 z-30 border-b border-line bg-page/80 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
@@ -242,7 +271,9 @@ function SiteHeader({ signedInAs }: { signedInAs: string | null }) {
               way when the header runs out of room: at 390px it was wrapping to
               two lines and pushing the header to 65px tall. Better to let the
               nav shrink than to break the name in half. */}
-          <span className="font-bold tracking-tight whitespace-nowrap text-strong">{APP_NAME}</span>
+          <span className="font-display font-bold tracking-tight whitespace-nowrap text-strong">
+            {APP_NAME}
+          </span>
         </a>
 
         <nav className="flex items-center gap-2" aria-label="Site">
@@ -251,6 +282,7 @@ function SiteHeader({ signedInAs }: { signedInAs: string | null }) {
               Signed in as {signedInAs}
             </span>
           ) : null}
+          {report ? <ScoreChip score={report.overall} grade={report.grade} /> : null}
           <a
             href="#how-it-works"
             className="hidden rounded-pill px-3 py-1.5 text-sm font-medium text-muted no-underline hover:bg-sunken hover:text-strong sm:inline-block"
@@ -275,6 +307,8 @@ function SiteHeader({ signedInAs }: { signedInAs: string | null }) {
           </ButtonLink>
         </nav>
       </div>
+
+      {report ? <SectionNav sections={report.sections} onJump={onJumpToSection} /> : null}
     </header>
   );
 }
@@ -467,6 +501,17 @@ function SiteFooter() {
             className="font-medium text-brand-600 underline decoration-brand-300 decoration-2 underline-offset-2 hover:text-hype-600 dark:text-brand-300 dark:decoration-brand-500 dark:hover:text-hype-400"
           >
             Contributions welcome
+          </a>
+          .{' '}
+          {/* The header's copy of this link is hidden below 640px, where the
+              score chip and the section strip need the room more. Repeating it
+              here is what keeps the explanation reachable on a phone without a
+              disclosure menu whose only contents would be one link. */}
+          <a
+            href="#how-it-works"
+            className="font-medium text-brand-600 underline decoration-brand-300 decoration-2 underline-offset-2 hover:text-hype-600 dark:text-brand-300 dark:decoration-brand-500 dark:hover:text-hype-400"
+          >
+            How it works
           </a>
           .
         </p>

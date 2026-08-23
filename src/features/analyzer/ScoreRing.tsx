@@ -81,7 +81,16 @@ export function ScoreRing({ score, grade, className }: ScoreRingProps) {
         </svg>
 
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className={cn('text-6xl font-bold tracking-tight tabular-nums', tone.text)}>
+          {/* The one number on the page big enough to earn the display face.
+              `global.css` sets it on h1–h4 and explains why body copy keeps the
+              sans — Space Grotesk has personality at 30px and turns into a
+              distraction at 14px. At 60px this is the far side of that line, and
+              it is the single element someone remembers, so it gets the
+              characterful figures. Every smaller score in the app — the section
+              bars, the header chip — stays in the body face for the same reason. */}
+          <span
+            className={cn('font-display text-6xl font-bold tracking-tight tabular-nums', tone.text)}
+          >
             {counted}
           </span>
           <span className="text-[0.65rem] font-semibold tracking-[0.12em] text-subtle uppercase">

@@ -1,4 +1,4 @@
-import type { Severity } from '../core/types';
+import type { Severity, SectionId } from '../core/types';
 
 /**
  * Presentation mappings shared across the UI.
@@ -45,4 +45,38 @@ export function scoreTone(score: number): { stroke: string; text: string } {
     };
   }
   return { stroke: 'var(--color-critical-500)', text: 'text-critical-700 dark:text-critical-400' };
+}
+
+/**
+ * The tint the section navigation gives to whichever section you are reading.
+ *
+ * This is **identity, not quality** — the opposite of `scoreTone` above. A
+ * section keeps its hue whether it scores 12 or 98, so the nav never becomes a
+ * second, competing severity signal. Encoding both in one colour is how a legend
+ * ends up needing a legend.
+ *
+ * The hue is deliberately spent on *one* pill rather than given to all five as
+ * permanent dots. Five identity colours sitting beside five score colours in a
+ * 44px strip is ten colour signals fighting in one bar; tinting only the current
+ * pill means the header quietly changes hue as you move down the form, which
+ * says "you are somewhere new" without a single pixel of motion.
+ *
+ * It is also never the only signal: the active pill carries `aria-current`, its
+ * label is text, and its score is a numeral. Colour only makes a pill you
+ * already understand faster to find — so these pairs are still held to the
+ * strict 4.5:1, and `scripts/contrast-audit.mjs` checks all ten.
+ */
+export function sectionHue(section: SectionId): string {
+  switch (section) {
+    case 'headline':
+      return 'bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-100';
+    case 'about':
+      return 'bg-hype-50 text-hype-700 dark:bg-hype-950 dark:text-hype-100';
+    case 'experience':
+      return 'bg-accent-50 text-accent-700 dark:bg-accent-950 dark:text-accent-100';
+    case 'skills':
+      return 'bg-success-50 text-success-700 dark:bg-success-950 dark:text-success-100';
+    case 'completeness':
+      return 'bg-polish-50 text-polish-700 dark:bg-polish-950 dark:text-polish-100';
+  }
 }
